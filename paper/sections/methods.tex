@@ -4,14 +4,15 @@
 \subsection{Datasets, Target Selection and Missing Values}
 \label{sec:methods:data}
 
-Table~\ref{tab:datasets} summarizes the four datasets. The Davis
+Table~\ref{tab:datasets} summarizes the four kinase inhibitor datasets
+used in this study. The Davis
 dataset\cite{Davis2011} reports dissociation constants from a
 competition-binding assay. The Klaeger dataset\cite{Klaeger2017} reports
 apparent dissociation constants from Kinobeads chemoproteomics in cell lysate.
 Kinobeads carry kinase inhibitors that capture kinases from the lysate, and
-mass spectrometry measures the captured proteins. With constants in nM, we
-converted both datasets, as in DeepDTA\cite{DeepDTA}, to
-$\mathrm{p}K_d = -\log_{10}(K_d / 10^9)$. The
+mass spectrometry measures the captured proteins. We converted the Davis and
+Klaeger affinities to $\mathrm{p}K_d = 9 - \log_{10}(K_d / 1\,\mathrm{nM})$,
+using the transformation described in DeepDTA\cite{DeepDTA}. The
 Anastassiadis dataset\cite{Anastassiadis2011} reports residual kinase activity
 in a radiometric assay at $0.5~\mu$M inhibitor. We converted this to percent
 inhibition ($100$ minus residual activity, clipped to $[0, 100]$). The Metz
@@ -41,16 +42,17 @@ the resulting rankings.
   \end{tabular}
 \end{table}
 
-\paragraph{Target selection.} A kinase may appear several times in a profile 
+\paragraph{Target selection.} A kinase may appear several times in a profile
 as there may be multiple constructs of one gene. Constructs are recombinant forms
 of a protein, such as mutants or single domains. The released Davis panel
 lists 433 constructs. These include mutant, phosphorylation-state and
 single-domain forms of the same gene (12 for EGFR), 20 lipid kinases and three
 non-human kinases. For 26 of the 68 compounds, the two best-bound constructs
 are forms of one gene. We keep one reference construct per human
-protein-kinase gene: the wild-type construct, or its catalytic or N-terminal
-kinase domain where several domains are profiled. Genes profiled only as
-mutants are removed.
+protein-kinase gene, preferring an unlabelled wild-type construct, then a
+catalytic or N-terminal kinase domain. Selection does not use compound
+affinities. The complete priority and tie-breaking rules are in Supporting
+Information (Section~S1). Genes profiled only as mutants are removed.
 
 The 343 Klaeger targets are proteins captured by the beads and measured by
 mass spectrometry. They include complex subunits, such as cyclins, that bind
@@ -68,9 +70,13 @@ human protein kinase each. We call the targets kept in each dataset its
 target and the reason it was kept or removed. Supporting Information
 (Section~S1) compares results on the released panels.
 
-\paragraph{Floor-coded and missing values.} On Davis, Klaeger and Metz, several
-kinds of pairs receive the same floor value $x_0$. This value is not a measured
-detection limit. On Davis, the
+\paragraph{Floor-coded and missing values.} On Davis, Klaeger and Metz, we call
+an entry \emph{floor-coded} when the dataset's coding or our preprocessing
+assigns it the common value $x_0$. This value is not a measured detection
+limit. Floor coding describes the stored readout, while \emph{zero-weight}
+describes its treatment by a score. A zero-weight entry contributes nothing
+to the weight sum but its target remains in the panel, including the panel
+size $N$ used by the S-score and Gini. On Davis, the
 released matrix assigns $\mathrm{p}K_d = 5.0$ ($K_d = 10~\mu$M) to pairs with
 no detected binding, following DeepDTA\cite{DeepDTA}. Bosc et
 al.\cite{Bosc2017} used nearly the same value ($10.1~\mu$M).
@@ -94,17 +100,19 @@ $1.1\%$ of missing entries were set to $0\%$ inhibition. Most pairs on this
 panel show little inhibition: $85\%$ of the entries are at or below $20\%$,
 and each $5\%$ interval above $20\%$ holds less than $3\%$ of the entries. We
 place $x_0$ at $20\%$, the upper end of these low values, as a chosen
-cutoff for weak inhibition.
+cutoff for weak inhibition. Values at or below $20\%$ retain their original
+inhibition readouts, and choosing this cutoff does not recode them all to $x_0$.
 
-A compound is \emph{active} against a target if its readout exceeds the
-activity threshold $\tau^*$. On the affinity datasets, this threshold is
+A compound--target interaction is \emph{active} if its readout exceeds the
+activity threshold $\tau^*$. A compound is \emph{active on a panel} if at
+least one of its interactions on that panel is active. On the affinity
+datasets, this threshold is
 $6$ on the $\mathrm{p}K_d$ or $\mathrm{p}K_i$ scale ($K_d$ or $K_i$ of $1~\mu$M).
 On Anastassiadis, it is $50\%$ inhibition. With a Hill
 coefficient of 1, $50\%$ inhibition at $0.5~\mu$M inhibitor means an IC$_{50}$
 of $0.5~\mu$M, close to the $1~\mu$M of the other datasets. Supporting
 Information (Section~S1) repeats the Davis comparison of the scores with the
-threshold one log unit higher. An \emph{active compound} has at least one
-target above $\tau^*$.
+threshold one log unit higher.
 
 \subsection{Selectivity Scores and Their Implementations}
 \label{sec:methods:defs}
@@ -158,12 +166,15 @@ entropy and Gini are in their log-affinity forms.
 \paragraph{Ratio.} The ratio compares the primary target with the $k$-th
 ranked off-target,
 \begin{equation}
-  R_b(k) = x_{(1)} - \max(x_{(k+1)}, b),
+  R_b(k) = x_{(1)} - \max(x_{(k+1)}, b)
 \end{equation}
 where $x_{(j)}$ is the $j$-th largest value. The level $b$ is the lowest coded
 value ($5.0$ on Davis and Klaeger, $4.0$ on Metz and $0\%$ on Anastassiadis).
-In the recovery analysis, we instead set it to $x_0$. In the boundary analysis,
-we vary it over the sweep. At the lowest coded value, $R_b(k)$ equals the
+For recovery, we use $b = x_0$ to match the operational floor used by the
+other recovery implementations. This protocol choice changes $b$ only on
+Anastassiadis, from $0\%$ to $20\%$. On the affinity datasets, $x_0$ already
+equals the lowest coded value. In the boundary analysis, we vary $b$ over
+$B = [x_0,\tau^*]$. At the lowest coded value, $R_b(k)$ equals the
 ranking score of Bosc et al.\cite{Bosc2017} at rank $k + 1$. We cap $k$ at 5
 because half of the Klaeger compounds have fewer than five active kinases.
 
@@ -207,63 +218,83 @@ lack. We therefore do not compare it across datasets. Supporting Information
   \end{tabular}
 \end{table}
 
-\paragraph{Conventions.} Where the entropy and Gini are undefined, we set both
-to $0$. This ranks the compound as maximally selective under the entropy and
-minimally selective under the Gini. $R_b(k)$ uses $b$ as a lower bound on
-the reference off-target value and scores every compound, as Bosc et al.'s
-ranking score does.
+\paragraph{Conventions.} When all weights are zero, entropy and Gini are
+undefined. If the compound is included in the ranking population, we assign
+these undefined scores the value $0$. This ties it with maximally selective
+profiles under negative entropy and with minimally selective profiles under
+Gini. D1 is a separate
+eligibility rule: where applied, compounds without an active target are
+excluded regardless of these numerical fallbacks. The ratio formula
+$R_b(k)$ is defined for every compound and uses $b$ as a lower bound on the
+reference off-target readout. When D1 is applied, compounds without an active
+target are excluded from the ratio ranking as well.
 Log-affinity weights with $\beta = x_0$ give floor-coded pairs zero weight.
 Association constants give them a small positive weight if they are kept at the
 floor value. For the published entropy and $P_{\max}$, we give them zero weight.
 As a sensitivity analysis for the published entropy, we keep floor-coded
 pairs at the floor value. On Klaeger, we also give every measured
 high-confidence affinity its measured value, including the 194 weaker than
-the floor, and the other floor-coded pairs zero weight. No data show whether
-floor-coded pairs should have zero weight or the floor value.
+the floor, and the other floor-coded pairs zero weight. These checks do not
+exhaust possible weighting conventions; intermediate weights were not
+evaluated. The data do not identify appropriate weights for floor-coded pairs.
 
 \paragraph{Comparators.} We use three variants of existing scores. The active
 count is the number of targets above $\tau^*$, or the numerator of the S-score
 at $\tau^*$. A lower count indicates greater selectivity. The other two
 comparators are the entropy with $\beta = \tau^*$ and the S-score with
 $\tau = x_0$, the share of panel entries above the operational floor.
-On Davis and Klaeger, these are retained affinities stronger than the coded
-floor; on Anastassiadis, inhibition above $20\%$; and on Metz, almost every
-measured entry. This share therefore has a different interpretation on each
-dataset. We compute all
-three only for active compounds. Otherwise, a compound with no active target
+On Davis and Klaeger, this S-score counts entries with retained affinities
+above the coded floor. On Anastassiadis, it counts inhibition values above
+$20\%$; on Metz, it counts almost every measured entry. This share therefore
+has a different interpretation on each dataset. We compute all
+three only for active compounds, since a compound with no active target
 would have a count of 0 and rank as more selective than any active compound.
 
 \subsection{Ranking Comparisons and Sensitivity Analysis}
 \label{sec:methods:stability}
 
-For each score and parameter value, compounds are ranked from most selective
-(rank 1), with ties given their average rank. Analyses of compounds with an
-active kinase rank them among themselves. Analyses that compare
+For each score and parameter value, compounds are ranked from most (rank 1)
+to least selective, with ties given their average rank. Analyses of compounds with an
+active kinase rank such compounds among themselves. Analyses that compare
 compounds with and without an active kinase rank all compounds. Agreement
 between two definitions is the Spearman correlation between their median
 rank vectors. We take the median over each definition's parameter sweep.
 On the $\mathrm{p}K$ datasets, we vary $\tau$ in steps of $0.25$ (11 values)
 and $\beta$ in steps of $0.25$ (7 values). On Anastassiadis, we vary $\tau$
 in steps of $5\%$ (9 values) and $\beta$ in steps of $5\%$ (7 values).
-For the ratio, we use $k = 1, \ldots, 5$. Bootstrap
-$95\%$ intervals use 1{,}000 resamples of compounds.
+For the ratio, we use $k = 1, \ldots, 5$. We estimate uncertainty with
+bootstrap percentile $95\%$ intervals: we sample compounds with replacement
+1{,}000 times, retain the original sample size, recalculate the statistic
+for each resample, and take its 2.5th and 97.5th percentiles. For a difference
+between correlations, both correlations use the same resampled compounds.
 
 A compound's \emph{rank instability} is the standard deviation of its ranks
 across one definition's sweep. Its \emph{aggregated rank instability} is the standard
-deviation of its ranks across all four sweeps combined. Each
-definition therefore counts in proportion to its number of parameter values,
-and the S-score, with the most values, carries the most weight.
-We compute the Spearman correlation between within-definition instability and
-each of six profile features. These are the number of active kinases, the
+deviation of its ranks across all four sweeps combined, with each parameter
+configuration weighted equally. This is a configuration-weighted summary:
+the S-score contributes more because its sweep contains more values, and
+changing sweep density can change the aggregate. It is not an equal-weight
+comparison of definitions. Supporting Information (Section~S3) repeats the
+aggregate comparison with equal total weight per definition.
+
+Exploratory feature associations use Spearman correlations with
+instability within each definition. The six selected features are: the number of active kinases, the
 top$_1$--top$_2$ affinity gap, the second-ranked affinity, and the standard
 deviation, range and skewness of the active affinities. A feature undefined for a compound with
 too few active kinases is set to $0$. Supporting Information (Section~S3)
-repeats the analysis with these compounds excluded.
-These associations are exploratory. We apply a Bonferroni correction to the
-24 tests per dataset in Supporting Information Table~S4: six features for each
-of four definitions. We also check the Holm and Benjamini--Hochberg procedures.
+repeats the analysis with these compounds excluded. Partial Spearman
+correlations statistically adjust for specified covariates: we rank-transform
+the variables, regress each variable of interest on the ranked covariates,
+and correlate the residuals.
 
-We also compare changes in ranking between datasets with changes between
+We apply Bonferroni correction to the 24 associations per dataset in
+Supporting Information Table~S4: six features for each of four definitions.
+Bonferroni and Holm control the probability of any false rejection within
+this family. Benjamini--Hochberg controls the expected proportion of false
+discoveries among rejected hypotheses under its dependence assumptions.
+Holm and Benjamini--Hochberg provide sensitivity checks.
+
+We compare changes in ranking between datasets with changes between
 definitions. We matched 46 compounds profiled in both Davis and Klaeger by
 PubChem compound identifier (CID). We restricted both panels to their 201
 shared kinases, matched by gene symbol after updating renamed symbols. We
@@ -331,22 +362,27 @@ threshold over $B$, while keeping D1's eligibility rule fixed.
 
 The analysis protocol should set $\theta$ in advance to suit the intended
 use. For example, binding weaker than $\tau^*$ may matter at the concentration
-used in practice. Different boundary values can address different questions.
+used in practice.
 On Davis, the S-score at $\tau = 5$ counts targets with $K_d < 10~\mu$M.
 At $\tau = 6$, it counts those with $K_d < 1~\mu$M. Its rankings can
 reasonably differ between these cutoffs.
 
 \textbf{D3 (monotonicity under weak-target addition).} For any $\mathbf{x}$ with
 $\max_i x_i > \tau^*$, if $\mathbf{x}' = (x_1, \ldots, x_N, x_{N+1})$ with
-$x_0 < x_{N+1} \leq \tau^*$, then $f(\mathbf{x}') \leq f(\mathbf{x})$. Otherwise a
+$x_0 < x_{N+1} \leq \tau^*$, then $f(\mathbf{x}') \leq f(\mathbf{x})$. Otherwise, a
 compound can be made to look more selective by profiling it against more
 kinases it binds weakly. Tests on measured profiles (Results) provide
 secondary checks.
 
 \textbf{D4 (orientation).} Fix the panel size $N \geq 2$ and all of the
 score's parameters. For every value $a$ above $\tau^*$ and above every cutoff
-and baseline the score uses, let $\mathbf{v}_m$ be the profile with $m$ targets
-at $a$ and the other $N - m$ at the floor, for $m = 1, \ldots, N$. D4 requires
+and baseline the score uses, construct a test profile
+\[
+  \mathbf{v}_m = (\underbrace{a,\ldots,a}_{m\ \text{targets}},
+                 \underbrace{x_0,\ldots,x_0}_{N-m\ \text{targets}}),
+  \qquad m=1,\ldots,N.
+\]
+D4 requires
 $f(\mathbf{v}_{m+1}) \leq f(\mathbf{v}_m)$ for $m = 1, \ldots, N - 1$, and
 $f(\mathbf{v}_1) > f(\mathbf{v}_N)$. These conditions set the direction of the
 score. On the same panel, binding equally strongly to more targets must not
@@ -355,26 +391,22 @@ selective than binding equally strongly to all. The score need not decrease
 at every step: $R_b(k)$ with $1 \leq k < N$ equals
 $a - \max(x_0, b)$ for $m \leq k$ and $0$ for $m > k$.
 
-When floor-coded pairs have zero weight, the profiles $\mathbf{v}_m$ become
-both broader and more evenly weighted as $m$ increases. When they keep a
-positive weight, they form a background of small weights. Turning them into
-equally strong targets moves weight from this background into a few large
-weights. The distribution can then become less even and the score can rise.
-A score can therefore fail D4 because of how it treats floor-coded pairs.
-We assess each implementation with its own treatment (Supporting Information,
-Section~S4, gives an example).
+With zero weight at the floor, $\mathbf{v}_m$ has $m$ equal positive weights,
+so increasing $m$ spreads the normalized weight more evenly. Positive floor
+weights change this comparison: strengthening another floor-valued target
+can make the normalized distribution less uniform even though more targets
+are strongly bound. For example, changing weights from $(2,1,1,1)$ to
+$(2,2,1,1)$ slightly lowers entropy, so negative entropy rises. The broader
+profile then appears more selective, violating D4. We assess each
+implementation with its own floor treatment (Supporting Information,
+Section~S4).
 
-D4 constrains only the profiles $\mathbf{v}_m$. On a profile with unequal
-affinities, adding an active target that binds much more strongly than the
-others moves most of the weight to it. A score that measures how concentrated
-binding is, such as the entropy or $P_{\max}$, then rates the compound as more
-selective (Supporting Information, Section~S4). Whether this rating is correct
-depends on what selectivity means: breadth (how many targets are bound) or
-concentration (how much binding falls on a few targets). D4 leaves this
-question open.
-
-We state no criterion for the ratio's choice of reference off-target, because
-different references answer different questions.
+D4 constrains only the equal-strength profiles $\mathbf{v}_m$. With unequal
+affinities, an additional target that binds much more strongly than the
+others can concentrate most of the weight on itself. Entropy and $P_{\max}$
+can then rate the broader profile as more selective (Supporting Information,
+Section~S4). Satisfying D4 therefore does not require breadth always to
+outweigh concentration when affinities differ.
 
 \subsection{The Gated Entropy}
 \label{sec:methods:gated}
@@ -394,7 +426,7 @@ points on Anastassiadis. The score is the negative Shannon entropy of a gated, e
 weighted profile. The gate gives floor-coded pairs zero weight, and a kinase
 just above the gate has weight close to $1$. Under the entropy's hard cutoff
 $\max(x_i - \beta, 0)$, such a kinase has weight close to $0$. On
-$\mathrm{p}K$ data the weights are powers of the association constants,
+$\mathrm{p}K$ data, the weights are powers of the association constants,
 $w_i \propto K_{a,i}^{1/(T \ln 10)}$. The published entropy with floor-coded
 pairs given zero weight has the same form with $T = 1/\ln 10 \approx 0.43$
 $\mathrm{p}K$ units. Moving the gate without passing a value multiplies every
@@ -437,34 +469,60 @@ fixed. On Anastassiadis, we added noise to every entry, using standard
 deviations of $3$ and $9$ percentage points. Each setting used 50 draws.
 Noise can also change which compounds are scored: a compound whose strongest
 target lies just above $\tau^*$ can fall below it, and the reverse. D1 was
-therefore applied to each noisy profile. We compared rankings among compounds
+applied to each noisy profile to address this. We compared rankings among compounds
 scored both with and without noise.
 
-\textbf{Proposition 2 (characterization).} Let a score give each target above
-the gate $g$ the weight $h(x_i - g)$ and give the other targets zero weight.
-Here $h$ is positive, continuous, nondecreasing and the same for every target.
-Let the score have the form $-F(\mathbf{p})$ of the weight shares
-$\mathbf{p}$. Require $F$ to be continuous and to have Shannon's grouping
-property\cite{Shannon1948}. This means that, when kinases are split into
-groups, $F$ equals its value across the groups plus its values within them,
-weighted by each group's share. If the score satisfies D2 and D4, then $h$ is
-constant or $h(t) = C e^{t/T}$ for some $C > 0$ and $T > 0$. The score is a
-positive multiple of the gated entropy with that $T$, or with equal weights
-if $h$ is constant.
+The four criteria admit several scores. To determine what the criteria
+imply for affinity weighting, Proposition 2 considers scores that normalize
+target-wise weights and give the same aggregate whether targets are
+evaluated together or in weighted groups. Within this class, the proposition
+characterizes the allowed weighting functions.
+Proposition 1 then sets their admissible scale range. The characterization
+makes the assumptions behind the exponential weights explicit; it is not
+an additional criterion that the proposed measure must satisfy.
 
-The proof (Supporting Information, Section~S4) has two steps. D4 gives the
-condition on equal shares in Shannon's theorem, which then fixes $F$ up to a
-positive factor. D2, applied to profiles with two targets above $\tau^*$,
-then requires the ratio of their weights to stay the same when the gate moves
-without passing a value. The ratio can therefore depend only on the
-difference between their readouts. Only exponential and constant $h$ have
-this property. For example, the entropy uses weights $\max(x_i - \beta, 0)$, with
-$\beta$ as the gate. Consider two targets $1.0$ and $0.5$ units above $\beta$.
-Lowering $\beta$ by $0.5$ changes their weight ratio from $2$ to $1.5$.
+\textbf{Proposition 2 (characterization).} Let $h:(0,\infty)\to(0,\infty)$
+be continuous, nondecreasing and the same for every target. Define the target
+weights, their normalized shares and the score by
+\[
+  w_i=\begin{cases}h(x_i-g),&x_i>g,\\0,&x_i\leq g,\end{cases}
+  \qquad p_i=\frac{w_i}{\sum_j w_j},\qquad
+  f(\mathbf{x})=-F(\mathbf{p}).
+\]
+Require $F$ to be continuous and to obey the following group-decomposition
+rule\cite{Shannon1948}. For a partition into target groups
+$G_1,\ldots,G_m$, let $q_j=\sum_{i\in G_j}p_i$ be group $j$'s share. Then
+\[
+  F(\mathbf{p})=F(q_1,\ldots,q_m)
+  +\sum_{j:q_j>0}q_j F\!\left((p_i/q_j)_{i\in G_j}\right).
+\]
+Thus evaluating the groups and then their members gives the same value as
+evaluating all targets together. If the score satisfies D2 and D4, then
+\[
+  F(\mathbf{p})=-K\sum_i p_i\log_2 p_i,\qquad
+  h(t)=C e^{ct},\qquad K,C>0,\quad c\geq0.
+\]
+For $c>0$, set $T=1/c$: the score is $K$ times the gated entropy with
+scale $T$. For $c=0$, all targets above the gate receive equal weights.
+
+The proof (Supporting Information, Section~S4) has two steps. Continuity,
+the decomposition rule and D4 imply $F(\mathbf{p})=K H(\mathbf{p})$ for $K>0$ by Shannon's
+theorem. The constant $K$ sets the numerical scale, i.e.
+choosing $F(1/2,1/2)=1$ sets $K=1$ in bits. For two targets with ordered
+weights, D2 requires the weight ratio to remain unchanged under a common
+shift $d$ that passes no target value:
+\[
+  \frac{h(u+d)}{h(v+d)}=\frac{h(u)}{h(v)}.
+\]
+Consequently $h(t+d)=A(d)h(t)$, with $A(d)$ independent of $t$. Successive
+allowed shifts give $A(d_1+d_2)=A(d_1)A(d_2)$. Continuity implies
+$A(d)=e^{cd}$ and hence $h(t)=C e^{ct}$. Since $h$ is nondecreasing,
+$c\geq0$, giving constant weights when $c=0$ and exponential weights when
+$c>0$.
 
 This result requires weights to depend only on distance above the gate.
 Weights measured from a separate fixed reference satisfy D2 for any $h$.
-R\'enyi entropies of order other than 1 lack the grouping property, so they
+R\'enyi entropies of order other than 1 do not satisfy this decomposition rule, so they
 are excluded. Among scores of this form, the gated entropies satisfy D3
 exactly when $T \geq \tau^* - x_0$ (Propositions 1 and 2). The equal-weight
 limit $T \to \infty$ also satisfies D3.
@@ -476,42 +534,48 @@ $\mathbf{q}$ than for $\mathbf{p}$, for every $j$.
 
 \textbf{Proposition 3 (broadening).} On a fixed panel, let a profile have
 positive weights $w_1, \ldots, w_r$ ($r \geq 1$) and zero weights elsewhere.
-Let a score be a function $f$ of the profile's weight shares. Require
+Let a score be a function $f$ of the profile's weight shares. Suppose that
 $f(\mathbf{q}) \leq f(\mathbf{p})$ whenever $\mathbf{q}$ is more even than
 $\mathbf{p}$. Changing one zero weight to $a$ with $0 < a \leq \min_i w_i$
 does not raise $f$.
 
 The proof (Supporting Information, Section~S4) shows that the added weight,
 being the smallest, makes the new shares more even than the old ones. The
-negative Shannon and R\'enyi entropies, the largest share and the Gini
-coefficient all have this property. For the entropy, gated entropy,
-$P_{\max}$ and Gini, weights increase with affinity. Proposition 3 therefore
-means that a floor-coded pair can gain a positive weight without raising
-the score, provided it binds no more strongly than the weakest weighted
-target. The condition on $a$ is needed: adding a target tied with the
-strongest can lower the entropy.
+negative Shannon and positive-order R\'enyi entropies, the largest share and
+the Gini coefficient all have this property. For the entropy, gated entropy,
+$P_{\max}$ and Gini, weights increase with affinity. With zero weight at the
+floor, a floor-coded pair can gain positive weight without raising the
+score, provided it binds no more strongly than the weakest weighted target.
+The condition on $a$ is needed: adding a target tied with the strongest can
+lower the entropy.
 
 
 \subsection{Subpanel Sampling and Evaluation}
 \label{sec:methods:recovery}
 
 We drew 50 target subpanels uniformly at random from each curated panel at
-each tested size, using the same subpanels for every score and applying D1
-on each. We set
+each tested size, applying D1
+on each. We applied every score and comparator to the same subpanels, setting
 $\tau = \tau^*$ for the S-score, $\beta = x_0$ for entropy and Gini, and
 $k = 1$, $b = x_0$ for the ratio. Panel sizes and secondary diagnostics are
 specified in Supporting Information (Section~S5).
 
 \emph{Coverage} is the fraction of compounds scored on the full panel that
-remain scorable on a subpanel, averaged over draws. D1 makes this fraction
-the same for every score.
+remain scorable on a subpanel, averaged over draws. For every score, we
+calculate coverage using the same eligibility test: does the subpanel
+contain at least one interaction above $\tau^*$? This test uses the measured
+profile, not the selectivity score. A compound therefore contributes to
+coverage for every score or for none, even when its scores and rankings differ.
 
 \emph{Pair recoverability} is the fraction of clearly separated full-panel
 pairs that remain scorable and retain their order. A pair is clearly
 separated if its full-panel rank gap is at least one quarter of the number
-of scored compounds. A subpanel tie counts as one half.
+of scored compounds. Each such pair contributes $1$ if both compounds remain
+scorable and their order is retained, $0.5$ if they remain scorable but tie,
+and $0$ if their order reverses or either becomes ineligible. Recoverability
+is the average of these contributions over the selected full-panel pairs.
 
 \emph{Conditional agreement} is the Spearman correlation between each score's
 subpanel and full-panel values among compounds scored on both. We define
 $p^*$ as the smallest tested panel size whose mean conditional agreement
-exceeds $0.90$, a chosen descriptive benchmark.
+exceeds $0.90$ (a benchmark choice we make here).

@@ -10,6 +10,9 @@ import re
 import shutil
 import subprocess
 import tempfile
+import xml.etree.ElementTree as ET
+
+from docx_tools import NS, read_docx
 
 HERE = Path(__file__).resolve().parent
 
@@ -28,6 +31,11 @@ def main():
         exports = HERE/checks['exports_directory']
         documents = [HERE/checks['document'], *sorted(exports.glob('Table*.docx')),
                      exports/'graphical_abstract.docx']
+        comparison_path = HERE/'comparison_checks.json'
+        if comparison_path.exists():
+            comparison = json.loads(comparison_path.read_text())
+            assert comparison['revised'] == checks['document'], 'Comparison uses an older manuscript'
+            documents.append(HERE/comparison['comparison'])
     results = []
     with tempfile.TemporaryDirectory(prefix='kinase-render-') as temporary:
         temporary = Path(temporary)
@@ -47,7 +55,11 @@ def main():
             shutil.copy2(rendered, target)
             listing = subprocess.run(['pdfimages','-list',str(target)],text=True,capture_output=True,check=True).stdout
             images = len(re.findall(r'^\s*\d+\s+\d+\s+image\s',listing,re.M))
-            expected = 3 if document.stem.startswith('molecular_informatics_submission') else (1 if document.stem=='graphical_abstract' else 0)
+            if document.stem.startswith('molecular_informatics_changes'):
+                source = ET.fromstring(read_docx(document)['word/document.xml'])
+                expected = len(source.findall('.//w:drawing', NS))
+            else:
+                expected = 3 if document.stem.startswith('molecular_informatics_submission') else (1 if document.stem=='graphical_abstract' else 0)
             assert images == expected, f'{document.name}: rendered {images} images, expected {expected}'
             info = subprocess.run(['pdfinfo',str(target)],text=True,capture_output=True,check=True).stdout
             results.append(dict(document=str(document.relative_to(HERE)),pdf=str(target.relative_to(HERE)),

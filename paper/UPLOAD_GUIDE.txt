@@ -3,17 +3,16 @@ Which file to upload in each slot
 ========================================================
 
 MAIN DOCUMENT (Word, with tracked changes)
-  The comparison below predates the November 13 and 16 text edits. Regenerate it
-  against the final clean manuscript before using it for submission.
-  molecular_informatics_changes_2026-09-23_to_2026-11-12.docx
-  Comparison against the September 23 repository snapshot (commit 96a38d7),
-  the latest committed version before the author-reported September 26
-  submission. Baseline copy: archive/submitted_revision_snapshot_2026-09-23.docx.
-  This baseline was recovered from Git, rather than downloaded from the journal.
-  The comparison is for reviewing changes. Use the clean revised DOCX as the
-  final manuscript: LibreOffice does not reliably accept/reject math-object
-  revisions. Explicit blue/red math formatting is included for Word, but is
-  not rendered reliably by LibreOffice either.
+  molecular_informatics_changes_2026-09-23_to_2026-11-22.docx
+  Paragraph-level tracked comparison against the September 23 repository
+  snapshot (commit 96a38d7), the baseline used for previous comparisons.
+  It is the latest committed version before the author-reported September 26
+  submission, not an independently retrieved journal upload. Baseline copy:
+  archive/submitted_revision_snapshot_2026-09-23.docx.
+  Accepted and rejected text, equations and figure pixels are verified against
+  the clean manuscript and baseline (comparison_checks.json). Insertions are
+  blue/underlined; deletions are red/struck through. Equation-revision display
+  varies by renderer; use the clean revised DOCX as the final manuscript.
   - Keep the figure and table CAPTIONS in it. Figures and tables themselves are
     uploaded separately (see below); at revision Molecular Informatics wants
     them as separate files, so you may either leave them embedded for the
@@ -21,7 +20,7 @@ MAIN DOCUMENT (Word, with tracked changes)
     "[Table N here]" callout. Leaving them embedded is the safer default.
 
 CLEAN MAIN DOCUMENT (Word, no tracked changes) — if the system asks for one
-  molecular_informatics_submission_revised_2026-11-16_3.docx
+  molecular_informatics_submission_revised_2026-11-22.docx
 
 AUTHOR RESPONSE LETTER
   response_to_reviewers_round2.txt  (paste into the response box, or upload as-is)
@@ -45,8 +44,7 @@ TABLES  (one file per table, separate slot each)  -> submission_tables/
                  published entropy
   table4.tex   = the four criteria for each score
   Current editable Word copies are in submission_exports/Table1.docx through
-  Table4.docx, generated from the same source as the manuscript. Superseded Word table
-  builds have been removed. PNG copies of all figures are also available
+  Table4.docx, regenerated from the final manuscript source. PNG figures are available
   for systems that require them.
 
 GRAPHICAL ABSTRACT / TOC
@@ -80,7 +78,10 @@ Notes
   follow the manuscript-specific editorial instructions.
 
 RENDER AND FRESHNESS CHECKS
-  molecular_informatics_submission_revised_2026-11-16_3_rendered.pdf is the visual proof
-  of the exact current DOCX (hashes in render_checks.json). It is for review.
-  Run python3 check_submission.py after rebuilding and rendering.
+  molecular_informatics_submission_revised_2026-11-22_rendered.pdf is the clean
+  Word layout proof; the comparison has a matching *_rendered.pdf preview.
+  Hashes in render_checks.json tie each proof to its exact DOCX.
+  The manuscript and SI PDFs, abstract, legends, tables and Word exports are current.
+  Run python3 check_submission.py after rebuilding and rendering. This also checks
+  comparison freshness and verifies its accepted/rejected content.
   Audit evidence, generated checks and render proofs are local files ignored by Git.

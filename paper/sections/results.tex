@@ -4,10 +4,10 @@
 \subsection{Analysis Choices Change Agreement Between Scores}
 \label{sec:results:families}
 
-Among compounds with an active kinase, the S-score, entropy and Gini agree
-more with one another than with the ratio when the entropy and Gini use
-log-affinity weights (Table~\ref{tab:correlations}). We rank these compounds
-among themselves. On Davis, every compound has an active kinase. The three
+Among compounds with an active kinase, when the entropy and Gini use
+log-affinity weights, the S-score, entropy and Gini agree
+more with one another than with the ratio (Table~\ref{tab:correlations}). We rank these compounds
+among themselves. On Davis (where every compound has an active kinase), the three
 scores correlate at $0.963$--$0.999$, while their correlations with the ratio
 are $0.51$--$0.56$. Among the 200 active Klaeger compounds, the corresponding
 ranges are $0.89$--$0.997$ and $0.38$--$0.64$.
@@ -18,13 +18,11 @@ ranges are $0.89$--$0.997$ and $0.38$--$0.64$.
            the entropy, G the Gini and R the ratio, with the entropy and Gini in their
            log-affinity forms. $E_{K_a}$: the published entropy, with
            floor-coded pairs given zero weight and, in parentheses, kept at the
-           floor. In the active columns, compounds are ranked among themselves.
-           Every Davis compound has an active kinase.}
+           floor. In the active columns, compounds are ranked among themselves.}
   \label{tab:correlations}
   \begin{tabular}{lccc}
     \toprule
          & Davis & \multicolumn{2}{c}{Klaeger} \\
-    \cmidrule(lr){3-4}
     Pair & all ($n = 68$) & all ($n = 222$) & active ($n = 200$) \\
     \midrule
     S--E & 0.963 & 0.896 & 0.897 \\
@@ -33,7 +31,7 @@ ranges are $0.89$--$0.997$ and $0.38$--$0.64$.
     S--R & 0.563 & 0.078 & 0.378 \\
     E--R & 0.513 & 0.344 & 0.622 \\
     G--R & 0.510 & 0.655 & 0.635 \\
-    \midrule
+    \addlinespace
     $E_{K_a}$--S & 0.738 (0.344) & 0.571 ($-0.597$) & 0.564 ($-0.412$) \\
     $E_{K_a}$--G & 0.736 (0.368) & 0.530 (0.077)    & 0.782 ($-0.094$) \\
     $E_{K_a}$--R & 0.861 (0.688) & 0.657 (0.648)    & 0.916 (0.591) \\
@@ -43,28 +41,34 @@ ranges are $0.89$--$0.997$ and $0.38$--$0.64$.
 
 \paragraph{Weighting.} The published entropy uses weights inversely
 proportional to binding constants. It correlates more with the ratio than
-with the S-score or Gini on Davis, Klaeger and Metz. This holds under both
-treatments of floor-coded pairs (Table~\ref{tab:correlations} and Supporting
-Information, Table~S2). On Anastassiadis, the published percent-inhibition Gini correlates with
+with the S-score or Gini on Davis, Klaeger and Metz. This holds whether
+floor-coded entries receive zero weight or retain the association-constant
+weight implied by the coded floor value (Table~\ref{tab:correlations} and
+Supporting Information, Table~S2). On Anastassiadis, the published percent-inhibition Gini correlates with
 the entropy at $0.63$, and with the S-score and the ratio at only $0.34$ and
 $0.33$.
 
 The published entropy's agreement with the S-score and Gini also depends on
 how floor-coded pairs are treated. These pairs make up $71\%$ of the Davis
 matrix. Keeping them at the floor gives a correlation of $0.34$ between the
-published entropy and S-score; giving them zero weight raises it to $0.74$.
+published entropy and S-score, while giving them zero weight raises it to $0.74$.
 The published and log-affinity entropies correlate at $0.37$ on Davis and
 $-0.31$ on Klaeger when floor-coded pairs stay at the floor. With zero weight,
 these correlations rise to $0.74$ and $0.79$
 (Figure~\ref{fig:fidelity}). The negative Klaeger correlation comes from the
 floor-coded pairs. Keeping these pairs at the floor also causes the published
-entropy to fail D4 (``Criteria and the Gated Entropy'').
+entropy to violate D4: a profile with two equally strong targets can score
+as more selective than one with only one such target
+(``Criteria and the Gated Entropy'').
 
-Using all measured Klaeger affinities at their measured values, including
+Using all Klaeger affinities at their measured values, including
 the 194 weaker than the floor, barely changes the published entropy's
-ranking. Among active compounds, its Spearman correlation with the ranking
-that gives floor-coded pairs zero weight is $0.9996$. Its correlations and
-recovery change by at most $0.02$ (Supporting Information, Section~S2).
+ranking relative to the default analysis that gives floor-coded pairs zero
+weight. Among active compounds, the two rankings correlate at Spearman
+$0.9996$. Restoring these measured values changes correlations with the
+other scores and mean subpanel recovery correlations by at most $0.02$.
+The recovery benchmark $p^*$ remains at 200 targets (Supporting Information,
+Section~S2).
 
 \begin{figure}[htbp]
   \centering
@@ -79,12 +83,17 @@ recovery change by at most $0.02$ (Supporting Information, Section~S2).
   \label{fig:fidelity}
 \end{figure}
 
-\paragraph{Compounds ranked.} Twenty-two Klaeger compounds have no target above
-the activity threshold. Including them makes the Gini correlate more with
-the ratio ($0.66$) than with the S-score ($0.51$). The difference is not
-significant: its bootstrap $95\%$ interval is $[-0.35, 0.06]$, compared with
-$[0.16, 0.36]$ among active compounds. Each definition scores these compounds
-by its own convention. The S-score and entropy rank the 22 compounds among
+\paragraph{Compound eligibility: Klaeger example.} We use Klaeger to examine
+how including compounds without an active kinase changes score agreement
+(every Davis compound is active at the chosen threshold). Corresponding
+comparisons for Anastassiadis and Metz are in Supporting Information
+(Section~S3). Twenty-two Klaeger compounds have no target above the activity
+threshold. Including them makes the Gini correlate more with
+the ratio ($0.66$) than with the S-score ($0.51$). For
+$r(\mathrm{Gini},\mathrm{S\text{-}score})-r(\mathrm{Gini},\mathrm{ratio})$,
+the bootstrap $95\%$ interval includes zero ($[-0.35,0.06]$), whereas among
+active compounds it is positive ($[0.16,0.36]$). Each definition scores these
+compounds by its own convention. The S-score and entropy rank the 22 compounds among
 the most selective (median ranks 24 and 20 of 222). The ratio ranks them near
 the bottom (182). The Gini ranks them near the top when its score is defined
 and near the bottom when it is not (mean ranks 32 and 212). Their aggregated
@@ -93,20 +102,23 @@ rank instability is $\sigma = 77.9$, compared with $32.2$ for active compounds
 
 Within a single definition's sweep, their rank instability is significantly
 higher than that of active compounds only for the Gini ($65.0$ against
-$16.3$). The difference reverses for the S-score ($19.0$ against
-$25.7$, $p = 0.01$), whose score is $0$ for all of these compounds at
-thresholds of 6 or above.
+$16.3$). Under the S-score, compounds without an active kinase instead have
+lower instability ($19.0$ against $25.7$, $p = 0.01$). These 22 compounds
+have no readout above 6, so the S-score counts no hits and equals $0$ for
+all of them at every threshold of 6 or above.
 
 Sixteen of the 22 bind some kinase above the floor. Using only configurations
 with defined scores, these 16 have lower mean instability than active
 compounds under both the entropy and Gini. For the entropy, the means are
-$7.0$ against $13.5$; for the Gini, they are $6.7$ against $13.6$. Both
-comparisons give $p = 0.002$. The other six show no binding
-to any curated target, although all are established
-inhibitors. For three of them, the target was quantified for other compounds
-(Supporting Information, Section~S3). Whether a compound is
-eligible for a selectivity score therefore depends on the panel and the
-threshold.
+$7.0$ against $13.5$, while for the Gini, they are $6.7$ against $13.6$. Both
+comparisons give $p = 0.002$. The other six have no retained above-floor
+affinity on the curated panel, although all are established inhibitors.
+For three of these compounds, their known targets (JAK2 or MET) have fitted
+affinities for other compounds in the dataset. Those targets are therefore
+not universally absent from the measured dataset, but this does not explain
+the missing interaction for a particular inhibitor (Supporting Information,
+Section~S3). Eligibility describes the observed profile on a specified panel
+at a chosen threshold.
 
 \paragraph{Agreement within each dataset.} Among compounds with an active kinase, the
 S-score, entropy and Gini correlate at $0.81$--$0.999$ across the four
@@ -140,8 +152,10 @@ Section~S1). Restoring the low-confidence Klaeger pairs shifts the
 all-compound Klaeger correlations by at most $0.08$ and correlations among
 the 200 compounds active under both filters by about $0.006$. Restoring the
 fits makes two additional compounds eligible, increasing the active population
-to 202. Every $p^*$ in the recovery analysis remains unchanged (Supporting
-Information, Section~S1).
+to 202. Restoring the low-confidence fits leaves every recovery $p^*$
+unchanged: the smallest tested panel size at which mean conditional
+agreement exceeds $0.90$ is the same under both confidence filters
+(Supporting Information, Section~S1).
 
 \paragraph{Changing the dataset vs. changing the score.}
 We compared the 46 compounds profiled in both Davis and Klaeger on the 201
@@ -152,9 +166,14 @@ Among the 40 compounds active in both datasets, the means are $0.72$
 and $0.73$, and the Gini's cross-dataset correlation rises from $0.45$ to
 $0.84$. On these compounds, the choice of definition moves rankings about as
 much as the change of dataset. On average, the 46 compounds are active
-against $15.0\%$ of the Davis panel and $3.9\%$ of the Klaeger panel. Without
-restricting the panels to their shared kinases, the cross-dataset
-correlations are lower (mean $0.53$).
+against $15.0\%$ of the Davis panel and $3.9\%$ of the Klaeger panel.
+Computing each score on its dataset's full curated panel instead of the
+201 shared kinases lowers the mean cross-dataset correlation to $0.53$.
+These correlations compare rankings of the same 46 compounds, not paired
+measurements of individual kinases. Kinases present on only one panel can
+change the compound scores and ordering on that panel. The full-panel
+comparison therefore combines differences in assay measurements with
+differences in target-panel composition.
 
 \subsection{Parameter Sensitivity and Profile Associations}
 \label{sec:results:instability}
@@ -176,17 +195,17 @@ to that under the entropy's baseline sweep (mean rank $\sigma = 6.7$ and
 $7.0$, Supporting Information, Figure~S2).
 Supporting Information (Table~S3) gives every value.
 
-\paragraph{Reference off-target.} When an active compound's two best-bound
+\paragraph{Reference off-target vs. co-target.} When an active compound's two best-bound
 kinases have near-identical affinities, the ratio depends heavily on $k$.
 $R(1)$ compares the first kinase with the second, treating the second as an
-off-target (a kinase the compound is not meant to bind). For near-tied kinases
+off-target. For near-tied kinases,
 this difference is close to zero, so the compound scores as non-selective.
 $R(2)$ compares the first kinase with the third, treating the second as a
 co-target (a second intended target). The same compound can then score as
 highly selective. Among the 22 active Klaeger compounds with a top$_1$--top$_2$
 gap below $0.05$, the means are $R(1) = 0.02$ and $R(2) = 0.50$.
-The appropriate reference depends on whether the second kinase is an
-intended target. The profile alone does not establish this. On Davis,
+The profile alone does not establish whether a kinase is a co-target
+or an off-target. On Davis,
 fedratinib, a JAK2 inhibitor, has the most unstable ratio ranking. JAK2 and
 GAK are tied among its 123 active targets (Figure~\ref{fig:profiles}, left).
 
@@ -212,30 +231,36 @@ Klaeger, entropy instability correlates with the share of a compound's
 above-floor kinases that lie within the baseline sweep ($r = 0.22$,
 $p = 0.002$). The top$_1$--top$_2$ gap
 correlates with ratio instability on Davis, Klaeger and Metz ($r = -0.44$,
-$-0.28$ and $-0.26$, all $p < 0.001$). It does not correlate on Anastassiadis
+$-0.28$ and $-0.26$, all $p < 0.001$), but they do not correlate on Anastassiadis
 ($r = 0.00$). Excluding eight compounds whose two best targets are at the
 $100\%$ inhibition ceiling gives $-0.15$ with $p = 0.10$.
 After Bonferroni correction, only the ratio--gap association remains
-significant on both $\mathrm{p}K_d$ datasets. The Holm and
-Benjamini--Hochberg procedures give the same result.
+significant on both $\mathrm{p}K_d$ datasets. Under Holm and
+Benjamini--Hochberg correction, the top$_1$--top$_2$ gap versus ratio
+instability is also the only association significant on both Davis and
+Klaeger.
 
 On Klaeger, but not Davis, S-score instability also correlates with the range
-of active affinities ($r = -0.32$). The partial correlation is
-$r = -0.22$ with the number of active kinases held fixed. When all 222
-Klaeger compounds are ranked together, the skewness of the active affinities
+of active affinities ($r = -0.32$). After statistically adjusting for
+differences in the number of active kinases using partial Spearman
+correlation, the association remains negative ($r = -0.22$). This adjustment
+does not restrict the comparison to compounds with identical active-target
+counts. When Gini ranks are calculated among all 222 Klaeger compounds,
+including the 22 without an active kinase, skewness of the active affinities
 is the feature most strongly associated with Gini instability ($r = +0.26$).
 Among active compounds, this association is not significant ($r = +0.07$,
 $p = 0.31$). The association in the full set therefore comes mainly from how
-compounds with no active kinase are scored. A weaker association remains
-when the number of active kinases is held fixed (Supporting Information,
-Section~S3).
+compounds with no active kinase are scored. In a separate analysis of the
+148 compounds with at least three active kinases, skewness is associated
+with Gini instability after statistically adjusting for active-target count
+(partial $r = 0.35$, $p < 0.001$; Supporting Information, Section~S3).
 
 \paragraph{Broad profiles.} Among active compounds, seven of the ten largest
 entropy--ratio disagreements on Klaeger involve profiles with 14--27 active
 kinases. Six of these have one clearly dominant target (top$_1$--top$_2$
 gap above $1$). The ratio ranks these seven 31st to 63rd of 200, while the
 entropy and Gini rank them 146th to 180th. The ratio reflects the dominant
-target; the entropy and Gini reflect the number of active kinases.
+target, while the entropy and Gini reflect the number of active kinases.
 Bosc et al.\cite{Bosc2017} attributed disagreements for individual compounds
 to such broad profiles with one dominant target. On Davis, PHA-665752 has
 the highest aggregated rank instability ($\sigma = 16.4$). It has one
@@ -247,11 +272,18 @@ dominant target among 60 active targets (Figure~\ref{fig:profiles}, right).
 Table~\ref{tab:desiderata} shows whether each score meets D1 to D4, judged
 from its definition (Methods). None of the four published definitions
 withholds scores from compounds with no active kinase, so none meets D1.
-Any score can adopt this eligibility rule; the comparators and gated entropy
-do so here.
+Table~\ref{tab:desiderata} distinguishes implementations with D1 applied
+(the ``D1 applied'' row) from those without it. D1 is applied to the negated
+active count, the S-score at $\tau=x_0$, entropy at $\beta=\tau^*$ and gated
+entropy. The other columns retain their ungated reporting conventions.
+Only the D1-gated active count, floor-threshold S-score and gated entropy
+meet all four criteria; the remaining implementations fail at least one.
+For gated entropy, the verdict assumes $T\geq\tau^*-x_0$. Count denotes the
+negated number of active targets; entropy and Gini use baseline-subtracted
+weights except for the separately named gated entropy.
 
-The baseline-subtracted entropy and Gini violate D2, as does the ratio.
-The S-score, active count and gated entropy satisfy it.
+The baseline-subtracted entropy, the ratio, and Gini violate D2, while
+the S-score, active count and gated entropy satisfy it.
 The published entropy and $P_{\max}$ have no boundary parameter, so D2 does
 not apply to them. The S-score with $\tau > x_0$, the entropy with
 $\beta = x_0$, the Gini and the published entropy violate D3. The other
@@ -259,16 +291,14 @@ scores, including $P_{\max}$, satisfy it. Every score in the table satisfies
 D4, as do $P_{\max}$ and the published entropy with floor-coded pairs given
 zero weight.
 
-D2 does not make a ranking independent of the boundary. For the ratio, the
+D2 does not make a ranking independent of the boundary: for the ratio, the
 largest fraction of reversed pairs across datasets is $3.0\%$ at $k = 1$,
 rising to $13.7\%$ at $k = 5$
 (Supporting Information, Table~S3).
 
 \begin{table}[h]
   \centering
-  \caption{Evaluation of the score implementations against D1--D4.
-           Count: negated number of active targets. Entropy and Gini use
-           baseline-subtracted weights. $\checkmark$: criterion satisfied.
+  \caption{D1--D4 assessment. $\checkmark$: criterion satisfied.
            $\times$: criterion violated.}
   \label{tab:desiderata}
   \small
@@ -276,8 +306,8 @@ rising to $13.7\%$ at $k = 5$
   \begin{tabular}{lcccccccc}
     \toprule
     & \multicolumn{2}{c}{S-score} & Count & \multicolumn{2}{c}{Entropy} & Gini & Ratio & Gated \\
-    \cmidrule(lr){2-3}\cmidrule(lr){5-6}
     & $\tau > x_0$ & $\tau = x_0$ & & $\beta = x_0$ & $\beta = \tau^*$ & $\beta \geq x_0$ & & entropy \\
+    D1 applied & no & yes & yes & no & yes & no & no & yes \\
     \midrule
     D1 (eligibility)   & $\times$ & $\checkmark$ & $\checkmark$ & $\times$ & $\checkmark$ & $\times$ & $\times$     & $\checkmark$ \\
     D2 (locality)      & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$     & $\checkmark$ \\
@@ -287,7 +317,7 @@ rising to $13.7\%$ at $k = 5$
   \end{tabular}
 \end{table}
 
-\emph{From the score definitions.} The S-score and active count depend on the
+\emph{Definitional satisfaction.} The S-score and active count depend on the
 boundary only through which targets lie above it, so they satisfy D2. The
 entropy and Gini subtract $\beta$ from every readout above it. The ratio
 $R_b(k)$ uses $b$ as a lower bound on the reference off-target value. These
@@ -300,7 +330,7 @@ The S-score violates D3 for any threshold above the floor. Adding a kinase
 bound between the floor and threshold increases $N$ without adding a hit,
 making the compound look more selective. With the threshold at the floor,
 every addition allowed by D3 is a hit. A compound with $C$ hits among $N$
-kinases then moves from $-C/N$ to $-(C+1)/(N+1)$, which is not higher.
+kinases moves from $-C/N$ to $-(C+1)/(N+1)$, which is no greater.
 The active count gives the same ranking as the S-score at $\tau^*$ on any
 one panel, but does not divide by $N$. A kinase added at or below $\tau^*$
 does not change the count, so D3 holds.
@@ -313,71 +343,35 @@ The entropy satisfies D3 at $\beta = \tau^*$, where weak binding has zero
 weight. The gated entropy satisfies D1 through its eligibility rule and D3
 by Proposition 1 in Methods.
 
+The baseline-subtracted entropy can violate D3 at $\beta < \tau^*$ because
+targets just above $\beta$ receive arbitrarily small weights. Adding a weakly
+bound target with larger weight can concentrate the distribution and raise
+the score. Proposition 1's scale condition prevents this for the gated entropy.
+
 D3 concerns adding a target. Strengthening binding to an existing target
 can raise the gated entropy's score.
-For example, with one kinase at $\mathrm{p}K_d = 7.0$ and fifty at $5.1$, the
-score is $-5.502$. Raising one of the fifty to $6.0$ raises it to $-5.491$.
 
-D4 requires that binding one more kinase as strongly as the others must not
-raise the score. Consider a compound that binds $m$ kinases at the same value
-$a$, with the rest of the panel at the floor. Methods denotes these profiles
-by $\mathbf{v}_m$. The scores are:
-\begin{itemize}
-  \item active count: $-m$
-  \item S-score with $\tau < a$: $-m/N$
-  \item the entropies and the gated entropy, whose $m$ weights are equal:
-        $-\log_2 m$
-  \item $P_{\max}$: $1/m$
-  \item Gini: $(N - m)/N$
-  \item ratio $R_b(k)$: $a - \max(x_0, b)$ for $m \leq k$ and $0$ otherwise.
-\end{itemize}
-None of these values rises as $m$ grows, so all of these scores satisfy D4.
-These values assume zero weight for floor-coded pairs. For the entropy and
-Gini, this requires $\beta \geq x_0$. On Anastassiadis, their sweeps also
-include baselines below the $20\%$ floor, where both fail D4. For example,
-on its 291 kinases, with $\beta = 0\%$ and targets at $60\%$, a second target
-raises the Gini from $0.0068$ to $0.0135$.
+On D4's reference profiles with zero floor weight, each score in
+Table~\ref{tab:desiderata} is nonincreasing in the number of equally strong
+targets and scores one target as more selective than all. Positive floor
+weights can reverse this result.
+The entropy and Gini fail D4 at the tested Anastassiadis baselines below
+$20\%$. The published entropy with floor-coded pairs kept at the floor and
+the gated entropy without its non-binder gate also fail D4. $P_{\max}$
+satisfies D4 under either floor treatment.
 
-Keeping floor-coded pairs at the floor also causes the published entropy to
-fail D4 at the panel sizes used here. On 363 kinases with targets at
-$\mathrm{p}K_d = 7$, a second target raises its score from $-7.41$ to
-$-6.76$ bits. The largest share falls as $m$ grows, so $P_{\max}$ satisfies
-D4 under either floor treatment.
+D4 adds a direction requirement: the active count with its sign reversed
+satisfies D1 to D3 but fails D4. Worked values and counterexamples for D3 and
+D4 are in Supporting Information (Section~S4).
 
-D1 to D3 alone do not fix the direction of a score. Reversing the active
-count's sign makes a compound look more selective as it binds more active
-kinases. This score depends only on which targets lie above $\tau^*$ and
-does not change when a kinase is added at or below $\tau^*$. It therefore
-satisfies D1 to D3. Yet it rises with the number
-of equally strong targets ($+m$ on $\mathbf{v}_m$), violating D4.
-The gated entropy without its non-binder gate also fails D4, since floor-coded
-pairs carry weight, so adding equally strong targets can concentrate the
-distribution.
+D4 compares equally strong targets, while Proposition 3 also covers unequal
+binding strengths on a fixed panel. For the entropy, gated entropy,
+$P_{\max}$ and Gini with zero floor weight, a floor-coded pair can gain
+positive weight without raising the score, provided it binds no more
+strongly than the weakest weighted target. Such a change spreads the
+normalized weight more evenly.
 
-For the entropy, gated entropy, $P_{\max}$ and Gini, Proposition 3 gives a
-stronger result than D4. Turning a floor-coded pair into a target no stronger
-than the weakest weighted target cannot raise the score. This holds for any
-profile, including those with unequal binding strengths.
-
-\emph{Counterexamples from the definitions.} The published entropy violates
-D3 even when floor-coded pairs have zero weight. A profile with one target
-at $\mathrm{p}K_d = 6.01$ and fifty at $5.01$ scores $-5.35$ bits. Adding one
-at $6.0$ raises the score to $-5.19$.
-
-The baseline-subtracted entropy violates D3 at $\beta < \tau^*$.
-Its hard cutoff gives a kinase just above $\beta$ a weight close to zero. A
-profile with many such kinases therefore has high entropy. Adding one kinase
-bound more strongly, but still below $\tau^*$, concentrates the distribution.
-With $\beta = 5.0$, a profile with one kinase at $\mathrm{p}K_d = 7.0$ and
-fifty at $5.1$ scores $-4.89$ bits. Adding one at $6.0$ raises the score to
-$-4.83$.
-Adding the kinase at $6.0$ lowers the gated entropy's score from $-5.502$
-to $-5.522$. The exponential weights
-give that kinase only $2.5$ times the weight of a kinase at $5.1$ ($2.72$
-against $1.11$). The entropy's hard cutoff gives it $10$ times the weight
-($1.0$ against $0.1$).
-
-\emph{Empirical checks.} We also tested D3 for the entropy and gated entropy
+\emph{Empirical checks.} We additionally tested D3 for the entropy and gated entropy
 on measured profiles of active compounds. Adding a hypothetical kinase at
 $\tau^*$ never raises the entropy's score on Davis, Klaeger or Metz at any
 baseline in their sweeps. On Anastassiadis, it can raise the score at
@@ -394,7 +388,9 @@ Across the four datasets, the gated entropy's score falls as the number of
 active kinases rises (Spearman $-0.76$ to $-0.95$). Without the non-binder
 gate, the correlation reverses ($r = +0.67$ on Klaeger). Its rankings agree
 with the entropy's ($0.969$--$0.993$) and with those of the S-score with
-$\tau = x_0$ ($0.964$--$0.996$). This S-score also satisfies D1 to D4.
+$\tau = x_0$ ($0.964$--$0.996$). This floor-threshold S-score, reported only
+for D1-eligible compounds, also satisfies D1 to D4. The ordinary S-score
+without that eligibility rule does not.
 
 Moving $\tau^*$ from $5.5$ to $7$ ($40\%$ to $70\%$ on Anastassiadis), with
 $T = \tau^* - x_0$ changed with it, affects both eligibility and rankings.
@@ -409,59 +405,64 @@ Among compounds scored both with and without noise, the gated entropy's
 ranking correlated with its noise-free ranking at Spearman $0.972$ or higher.
 For the entropy, the correlation was $0.983$ or higher.
 
-On these datasets, the gated entropy does not improve ranking recovery over
-simpler scores.
-
-\emph{What the criteria determine.} The active count, the S-score with
-$\tau = x_0$ and the gated entropy satisfy all four criteria. Within the
-class defined in Proposition 2, D2 and D4 allow only gated entropies or equal
-weights. The equal-weight score is $-\log_2 n$ for $n$ targets above the gate (the limit
-$T \to \infty$). D3 further restricts the gated entropies to
-$T \geq \tau^* - x_0$ (Proposition 1); the equal-weight score also satisfies
-it. On Klaeger, rankings for $T = 1$, $1.5$
+\emph{What the criteria determine.} Most implementations in
+Table~\ref{tab:desiderata} still violate D2 or D3 after D1 is applied.
+The exceptions are the D1-gated active count, the D1-gated S-score at
+$\tau=x_0$, and gated entropy with $T\geq\tau^*-x_0$; these specific
+implementations meet D1--D4 together. The criteria do not select a single
+score among all possible formulas. Proposition 2 instead characterizes scores
+within a restricted class of target-wise weights and aggregators: D2 and D4
+determine the gated-entropy family, and D3 imposes the lower bound on its
+scale $T$. The gated-entropy family's equal-weight limit as $T\to\infty$
+is the score $-\log_2 n$, where $n$ is the number of targets above the gate;
+this limiting score also satisfies all four criteria. The active count and
+floor-threshold S-score are separately defined comparators and satisfy the
+criteria without taking any limit. On Klaeger, rankings for $T = 1$, $1.5$
 and $2$ agree at Spearman $0.985$ or higher. Supporting Information,
 Section~S4, compares other variants.
 
 \subsection{Recovery from Small Panels}
 \label{sec:recovery}
 
-Rank agreement among compounds retained on a small panel can remain high
-while compounds with few active targets become unscorable. At 50 targets,
+Conditional rank agreement includes only compounds that remain scorable
+on the smaller panel. It can remain high even when the panel makes many
+other compounds, especially those with few active targets, unscorable. At 50 targets,
 coverage is $88\%$ on Davis, $71\%$ on Klaeger, $77\%$ on Anastassiadis and
 $99\%$ on Metz (Figure~\ref{fig:candidate}, top). On Klaeger, a compound with
 one active target remains scorable with probability $0.23$, compared with
-$0.93$ for one with ten. Conditional agreement therefore describes a subset
-that preferentially retains compounds with more active targets.
+$0.93$ for one with ten. Because compounds with more active targets are more
+likely to remain eligible, the retained set used to calculate conditional
+agreement overrepresents broadly active compounds.
 
 Pair recoverability accounts for both eligibility and ordering. To retain
 $90\%$ of clearly separated full-panel pairs in order, most scores need
 150 targets on Davis, 200 on Klaeger and Anastassiadis, and 40 on Metz.
-The ratio, published entropy and $P_{\max}$ need as many targets or more
+The ratio, published entropy, and $P_{\max}$ need as many targets or more
 (Figure~\ref{fig:candidate}, middle). On Davis, Klaeger and Anastassiadis,
 the fastest scores exceed mean Spearman $0.90$ with far fewer targets.
 
 Among compounds scored on both panels, the S-score at $\tau = x_0$, entropy
 at $\beta = x_0$ and Gini recover fastest on Davis, Klaeger and Anastassiadis
 (Figure~\ref{fig:candidate}, bottom). Their rankings closely follow the share
-of entries above the operational floor (Spearman above $0.97$); we call them
+of entries above the operational floor (Spearman above $0.97$). The
+floor-threshold S-score, floor-baseline entropy and Gini are the
 \emph{share-following scores}. The figure shows the S-score at $x_0$ for this
-group; the entropy and Gini mean agreement curves differ from it by at most $0.012$.
+group. The entropy and Gini mean agreement curves differ from it by at most $0.012$.
 The S-score at $\tau^*$ and active count give identical rankings and also
 share a curve. On Metz, where floor-coded entries are mostly untested pairs,
 these two scores and entropy at $\beta = \tau^*$ recover fastest, reaching
-mean Spearman above $0.90$ at 50 targets, against 65 for the share-following
+mean Spearman above $0.90$ at 50 targets, against 65 targets for the share-following
 scores.
 
 Scores whose rankings depend mostly on the few strongest targets recover
-slowest, making recovery sensitive to whether those targets are sampled.
+slowest.
 The ratio, published entropy and $P_{\max}$ fall in this group. The published
 entropy needs 300 of 363 targets on Davis, 200 of 217 on Klaeger and 150 of
 172 on Metz to exceed mean Spearman $0.90$. Although it gives weak binding
 positive weight, this does not ensure fast recovery. Supporting Information
 (Section~S5) gives the remaining benchmarks, variability across subpanels,
-alternative agreement thresholds and the analysis without D1.
-These benchmarks describe mean agreement across subpanels; individual
-panels can fall below them.
+alternative agreement thresholds and the analysis without applying D1.
+These benchmarks describe mean agreement across subpanels.
 
 The gated entropy has no recovery advantage over the simpler scores.
 At the default scale $T = \tau^* - x_0$, it reaches $p^*$ at 50, 65, 30 and
@@ -470,9 +471,9 @@ At the default scale $T = \tau^* - x_0$, it reaches $p^*$ at 50, 65, 30 and
 those scores and nearly identical rankings to the S-score at $x_0$
 (Spearman $0.9968$--$0.9996$). Both scales satisfy D1 to D4. A larger scale
 reduces weight differences and changes the full-panel ranking being
-recovered. Faster recovery therefore does not establish a better measure
-of selectivity. Unless stated otherwise, we use the smallest allowed scale,
-$T = \tau^* - x_0$; Section~S5 also compares four times this scale.
+recovered. Faster recovery alone does not establish a better selectivity
+measure. Unless stated otherwise, we use the smallest allowed scale,
+$T = \tau^* - x_0$ (Section~S5 also compares four times this scale).
 
 \begin{figure}[htbp]
   \centering

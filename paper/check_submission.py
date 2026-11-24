@@ -9,6 +9,7 @@ import xml.etree.ElementTree as ET
 
 from PIL import Image
 from docx_tools import NS, W, M, read_docx, validate_main
+from build_comparison import verify as verify_comparison
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -86,6 +87,21 @@ def main():
         for rendered in json.loads((HERE/'render_checks.json').read_text()):
             assert digest(HERE/rendered['document']) == rendered['document_sha256'], 'Rendered document is stale'
             assert digest(HERE/rendered['pdf']) == rendered['pdf_sha256'], 'Rendered PDF is stale'
+    comparison_checks = None
+    comparison_path = HERE / 'comparison_checks.json'
+    if comparison_path.exists():
+        comparison_checks = json.loads(comparison_path.read_text())
+        assert comparison_checks['revised'] == checks['document'], 'Comparison uses an older clean manuscript'
+        assert digest(HERE / 'build_comparison.py') == comparison_checks['builder_sha256'], 'Comparison builder changed'
+        for key in ('baseline', 'revised', 'comparison'):
+            assert digest(HERE / comparison_checks[key]) == comparison_checks[key + '_sha256'], f'Stale comparison {key}'
+        assert verify_comparison(HERE / comparison_checks['baseline'],
+                                 HERE / comparison_checks['revised'],
+                                 HERE / comparison_checks['comparison']) == comparison_checks['projection_checks']
+    current_documents = {manuscript.name, manuscript.stem + '_rendered.pdf'}
+    if comparison_checks:
+        comparison_file = Path(comparison_checks['comparison'])
+        current_documents.update({comparison_file.name, comparison_file.stem + '_rendered.pdf'})
     inventory = []
     for directory, dirs, names in os.walk(ROOT):
         dirs[:] = sorted(d for d in dirs if d not in {'.git', '__pycache__', '.vscode', '.claude', '.pytest_cache'})
@@ -99,12 +115,15 @@ def main():
                 kind = 'local_audit_evidence'
             elif 'archive' in relative.parts or name in {'AUDIT_FINDINGS.md','findings.txt','contribution_review.txt','verification.json'}:
                 kind = 'historical_provenance'
+            elif path.parent == HERE and name.startswith(('molecular_informatics_submission_revised_', 'molecular_informatics_changes_')):
+                kind = 'current' if name in current_documents else 'historical_build'
             elif name in {'faers_counts.csv','selectivity_outcomes_merged.csv','faers_pull.txt','clinical_safety_data.csv','label_texts.json','extended_labels.json'}:
                 kind = 'frozen_or_retired_data_provenance'
             elif name == 'reviewer1_round2_review.txt':
                 kind = 'review_input'
             inventory.append(dict(path=str(relative), role=kind, bytes=path.stat().st_size, sha256=digest(path)))
     output = dict(document_checks=validate_main(manuscript),
+                  comparison_checks=comparison_checks,
                   figure_checks=figure_checks, files=inventory)
     (HERE / 'submission_manifest.json').write_text(json.dumps(output, indent=2) + '\n')
     print(f"Consistency checks passed; inventoried {len(inventory)} files. Historical files are explicitly classified.")

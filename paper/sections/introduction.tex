@@ -1,11 +1,10 @@
 \section{Introduction}
 \label{sec:intro}
 
-Kinase inhibitors are among the most investigated compound classes
-in drug discovery, with 94 agents approved by the U.S. Food and Drug
-Administration (FDA) and several hundred in
-clinical development\cite{Roskoski2026}. The human kinome is comprised of more than
-500 proteins with a conserved adenosine triphosphate (ATP)-binding site\cite{Manning2002}, and
+Kinase inhibitors are widely investigated in drug discovery; a 2026 review
+lists 94 agents approved by the U.S. Food and Drug Administration
+(FDA)\cite{Roskoski2026}. The human kinome contains more than 500 protein
+kinases\cite{Manning2002}, and
 selectivity is a primary criterion in lead optimization\cite{Bhullar2018}.
 Profiling assays measure a compound against a panel of tens to hundreds of
 kinases, and the resulting profile is often reduced to one selectivity score.
@@ -39,41 +38,44 @@ activity data from ChEMBL. Karaman et al.\cite{Karaman2008} and Uitdehaag et
 al.\cite{Uitdehaag2012} showed that the S-score and the entropy of individual
 compounds vary when they are computed on random subpanels.
 
-These studies establish disagreement between scores and sensitivity to
-parameters and panel composition. We examine how score agreement changes
-when affinity weighting, floor-coded pairs, compound eligibility and target
-selection are varied explicitly. On smaller panels, we assess both how well
-compounds that remain scorable retain their full-panel ranking and what
+Earlier studies establish score disagreement and sensitivity to parameters
+and panel composition. We examine how score agreement changes
+when affinity weighting, floor-coded pairs, compound eligibility, and target
+selection are varied explicitly. On smaller panels, we assess how well
+compounds that remain scorable retain their full-panel ranking as well as what
 fraction of the full panel's scorable compounds can still be scored.
 Rank agreement can remain high even when compounds with few active targets
 become unscorable.
 
-Our primary contribution is an empirical comparison of these analysis choices,
+Our primary contribution is an empirical comparison of such analysis choices,
 showing how ranking recovery on smaller panels depends on which compounds
 remain scorable. We compare
 the S-score, entropy, Gini and ratio on four datasets that span three assay technologies.
-Each is curated to one reference target per human protein kinase, and the
-entropy and Gini are compared in baseline-subtracted and published forms
+Each is curated to one reference target per human protein kinase. We compare
+the entropy and the Gini coefficient in baseline-subtracted and published forms
 where the required readout is available. We vary the compounds ranked, the treatment of
 floor-coded pairs, and each score's parameter, then relate the
-resulting instability to features of the binding profile as exploratory
-diagnostics. Motivated by these sensitivities, we propose and defend four design and
+resulting instability to features of the binding profile (as exploratory
+diagnostics). Motivated by these sensitivities, we propose and defend four design and
 reporting criteria for a selectivity measure: activity eligibility,
 locality of the activity boundary, monotonicity when a weakly bound kinase is
 added, and orientation on profiles with equally strong targets. We evaluate
 the existing scores and simple comparators against them.
 
 Our second contribution
-is a conditional characterization of gated entropies that satisfy all four.
-We consider scores that weight each target according to its distance above
-the activity boundary. We require the same result whether targets are
-evaluated all at once or in groups: the score across groups plus the scores
-within each group, weighted by each group's share of the total weight.
-Under these assumptions, the criteria allow only exponential weights (including the limiting case
+is a conditional characterization of gated entropies that satisfy all four of our proposed
+design criteria.
+We assign weights by distance above the activity boundary and divide them
+by their sum. We restrict the characterization to aggregates that, before
+applying eligibility, equal the aggregate across groups plus the within-group
+values weighted by each group's share of total weight.
+Within the class specified in Proposition 2, the criteria allow only
+exponential weights
+(including the limiting case
 in which every target above the boundary receives the same weight). At finite
 scales, the exponential family has a single parameter, the
-\emph{scale}, the readout difference over which a weight grows by a factor
+\emph{scale}, which is the readout difference over which a weight grows by a factor
 of $e$. Monotonicity fixes the range of the scale. Within that range, the
 scale can be chosen so that the score recovers rankings from small panels as
-fast as the share of panel entries above the operational floor, but
-an empirical recovery advantage over existing measures is not identified.
+fast as the share of panel entries above the operational floor. We find no
+recovery advantage over existing measures.

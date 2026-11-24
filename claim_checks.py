@@ -45,6 +45,8 @@ Each section prints the numbers cited in the text for one claim:
      gate and its scale T (Results, "Criteria and the Gated Entropy")
  23. The candidate's gate is discontinuous at x0: rank stability of the candidate and
      the entropy under measurement noise (Results; SI Section S4)
+ 24. Aggregated instability with equal total weight per definition, rather than
+     per parameter configuration (Methods; SI Section S3).
 """
 import script_logging; script_logging.capture(__file__)
 import os
@@ -58,6 +60,15 @@ FAM = ['s_score', 'entropy', 'gini', 'ratio']
 
 def to_ranks(s):
     return rankdata(-np.asarray(s), method='average')            # rank 1 = most selective
+
+
+def equal_definition_sigma(ranks):
+    """Rank SD with equal total weight for each definition's sweep."""
+    sweeps = list(ranks.values())
+    stacked = np.vstack(sweeps)
+    weights = np.concatenate([np.full(len(s), 1 / (len(sweeps) * len(s))) for s in sweeps])
+    mean = weights @ stacked
+    return np.sqrt(weights @ ((stacked - mean) ** 2))
 
 
 def ent(M, b, e=1e-10):
@@ -608,3 +619,21 @@ for ds, M, x0, tau, _ in D4SETS:
                      f"entropy mean {np.mean(re_):.3f} (min {np.min(re_):.3f}); "
                      f"compounds changing D1 status: mean {np.mean(moved):.1f}, max {max(moved)} of {ok.sum()} scored")
     print(f"   {ds:13s}: " + "; ".join(parts))
+
+print("\n24. Aggregated rank instability: equal total weight per definition vs equal weight per configuration")
+for ds in SETTINGS:
+    pooled = np.vstack([R[ds][f] for f in FAM]).std(0)
+    equal = equal_definition_sigma(R[ds])
+    repeated = {f: np.repeat(R[ds][f], 2, axis=0) if f == 's_score' else R[ds][f] for f in FAM}
+    assert np.allclose(equal, equal_definition_sigma(repeated), atol=1e-10), 'Weighting depends on grid duplication'
+    active = ACT[ds]
+    active_pooled = np.vstack([RA[ds][f] for f in FAM]).std(0)
+    active_equal = equal_definition_sigma(RA[ds])
+    print(f"   {ds:13s}: Spearman(all compounds)={spearmanr(pooled, equal)[0]:.6f}; "
+          f"Spearman(active compounds ranked among themselves)={spearmanr(active_pooled, active_equal)[0]:.6f}")
+    if (~active).any():
+        print(f"     no-active vs active mean sigma: configuration-weighted "
+              f"{pooled[~active].mean():.4f} vs {pooled[active].mean():.4f}; "
+              f"equal-definition {equal[~active].mean():.4f} vs {equal[active].mean():.4f}; "
+              f"Mann-Whitney p={mannwhitneyu(equal[~active], equal[active]).pvalue:.8g}")
+print("   Equal-definition weighting is invariant to duplicating every S-score configuration (checked on every dataset).")

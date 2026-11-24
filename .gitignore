@@ -31,6 +31,7 @@ paper/*_rendered.pdf
 paper/submission_checks.json
 paper/submission_manifest.json
 paper/render_checks.json
+paper/comparison_checks.json
 
 # Keep the PDF
 !paper/main.pdf

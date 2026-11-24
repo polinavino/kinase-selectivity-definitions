@@ -42,8 +42,18 @@ named next to it.
 
 \section*{S1: Dataset construction and target selection}
 
-\paragraph{Released and curated panels.} Table~S1 compares the main Davis and
-Klaeger results on the released and curated panels. The released Davis panel
+\paragraph{Released and curated panels.} For Davis, target selection first
+excludes non-human kinases, lipid kinases and mutant constructs. Within each
+remaining gene, we prefer a wild-type construct without a parenthetical
+construct label; otherwise we prefer a catalytic JH1 or N-terminal kinase
+domain (labelled JH1 or Kin.Dom.1). If neither preference is available, we
+use another retained non-mutant construct. When a priority level contains
+several candidates, we choose the lowest original Protein\_Index. Genes
+with no retained non-mutant construct are excluded. These rules are applied
+without reference to compound affinities (\texttt{curate\_panels.py}).
+
+Table~S1 compares the main Davis and Klaeger results on the released and
+curated panels. The released Davis panel
 lists 433 constructs, 12 of them for EGFR. For 26 of the 68 compounds the two
 best-bound constructs are forms of one gene. The most ratio-unstable compound
 on the released panel, GDC-0879, has a top$_1$--top$_2$ gap of $0.023$, between
@@ -243,6 +253,29 @@ instead of median ranks changes no all-compound correlation by more than $0.036$
 \clearpage
 \section*{S3: Ranking sensitivity and profile associations}
 
+\paragraph{Weighting the aggregate.} The main-text aggregate weights each
+parameter configuration equally. To check its dependence on the number of
+configurations per definition, we also assign each of the four definitions
+total weight $1/4$, divided equally among its configurations. For compound
+$i$, let $r_{dji}$ be its rank under definition $d$ at configuration $j$, and
+$m_d$ the number of configurations for that definition. The equal-definition
+mean rank and variance are
+\[
+ \bar r_i=\frac14\sum_{d=1}^4\frac1{m_d}\sum_{j=1}^{m_d}r_{dji},\qquad
+ \sigma_{\mathrm{eq},i}^2=\frac14\sum_{d=1}^4\frac1{m_d}
+ \sum_{j=1}^{m_d}(r_{dji}-\bar r_i)^2.
+\]
+This weighting is invariant to duplicating all configurations of one
+definition, which we verify numerically. Across the four datasets,
+configuration-weighted and equal-definition instability rankings correlate
+at Spearman $0.974$--$0.993$ when all compounds are ranked together, and
+$0.972$--$0.994$ when active compounds are ranked among themselves. With equal
+definition weights, compounds without an active kinase still have higher
+mean aggregate instability than active compounds: $80.8$ against $32.7$ on
+Klaeger, $38.0$ against $22.7$ on Anastassiadis and $207.6$ against $115.4$ on
+Metz (all $p<0.001$, Mann--Whitney $U$ tests).
+(\texttt{claim\_checks.py} section 24)
+
 \paragraph{Compounds with no active kinase.} Compounds with no active kinase
 have higher aggregated rank instability than active compounds on every dataset where they occur ($77.9$
 against $32.2$ on Klaeger, $36.6$ against $21.8$ on Anastassiadis, and $178.5$
@@ -414,7 +447,7 @@ $p = 0.08$), and no Davis correlation changes significance.
 (\texttt{feature\_\allowbreak{}placeholder\_\allowbreak{}sensitivity.py})
 
 \paragraph{Range and skewness.} Range rises with the number of active kinases
-(Spearman $0.76$ on Klaeger). With that number held fixed, range remains
+(Spearman $0.76$ on Klaeger). After adjusting for this count, range remains
 associated with S-score instability (partial $r = -0.22$, $p = 0.002$) but not
 with entropy or Gini instability ($+0.08$ and $+0.01$). On the 46 compounds
 profiled in both Davis and Klaeger, the range--S-score association is weak on
@@ -423,11 +456,11 @@ kinases, and Davis $-0.16$, $p = 0.30$). These compounds have a median of 4
 active kinases on Klaeger and 32 on Davis. Among the 148 Klaeger compounds
 with at least three active kinases, skewness correlates with the share of a
 compound's weight on kinases that the $\beta$ sweep crosses ($0.38$),
-and that share with Gini instability with the number of active kinases held
-fixed (partial $r = 0.43$). Ranked among active compounds, skewness has no
-marginal association with Gini instability, but with the number of active
-kinases held fixed it does (partial $r = 0.35$, $p < 0.001$). Holding the
-weight share fixed as well lowers this to $0.19$ ($p = 0.02$). The share of a compound's above-floor kinases that some baseline
+and that share correlates with Gini instability after adjusting for
+active-target count (partial $r = 0.43$). In these 148 compounds, skewness's
+unadjusted association with Gini instability is not significant; adjusting
+for active-target count gives partial $r = 0.35$ ($p < 0.001$). Further
+adjustment for weight share lowers this to $0.19$ ($p = 0.02$). The share of a compound's above-floor kinases that some baseline
 crosses correlates with its entropy instability ($r = 0.22$, $p = 0.002$).
 (\texttt{claim\_checks.py} sections 8 and 15--17)
 
@@ -495,8 +528,9 @@ $n(H'_n - H_n) \to r(1 - \ln r) < 0$ as $n \to \infty$, so for large enough $n$
 the entropy falls and the score rises. By continuity, this also holds for
 weights slightly above $1$, as the strict gate requires. Numerically, with $T$ $3\%$ below
 $\tau^* - x_0$, a profile with one target just above $\tau^*$ and 280 kinases
-just above the floor violates D3 by $2.2 \times 10^{-4}$ bits on Klaeger, Metz
-and Anastassiadis, and with $T$ $1\%$ above the bound no such profile does. A
+just above the floor violates D3 by $2.2 \times 10^{-4}$ bits using the Klaeger,
+Metz and Anastassiadis readout scales. With $T$ $1\%$ above the bound no such
+profile does. A
 random search over 20{,}000 profiles per dataset found no violation with
 $T = \tau^* - x_0$, and adding one kinase at $\tau^*$ never raises the score of
 a real compound.
@@ -535,7 +569,7 @@ equal 1. The new shares are therefore more even than the old ones (the old
 shares majorize the new ones), so $f$ does not increase. $\square$
 Functions $f$ that never increase when the shares become more even are called
 Schur-convex. The negative Shannon and
-R\'enyi entropies have it because the entropies are Schur-concave. The largest
+positive-order R\'enyi entropies have it because the entropies are Schur-concave. The largest
 share has it, and here falls to $w_{(1)}/(W + a)$. The Gini coefficient has
 it on a fixed panel. For the Shannon
 entropy, the formula for $H' - H$ in the proof of Proposition 1 also gives the
@@ -547,11 +581,48 @@ condition, a concentration score can also rank a profile with more active
 targets as more selective, as it should when binding is more concentrated:
 $H(1, 1) = 1$ bit, but $H(1000, 1, 1) = 0.023$ bits.
 
-\paragraph{Checks of D4 and Proposition 3.} On reference profiles
-$\mathbf{v}_m$ with $a = 6.5$, $7$, $8$ and $9$ on a 30-kinase panel, every
-score in Table~4 of the main text, $P_{\max}$ and the published entropy
-with floor-coded pairs given zero weight satisfy D4. The active count with its sign reversed and the gated entropy
-without its non-binder gate fail it. A random check of Proposition 3 over
+\paragraph{Worked examples for D3.} Set $x_0 = g = 5$, $\tau^* = 6$ and
+$T = 1$ for the gated entropy. The published entropy with zero floor weights
+scores a profile with one target at $\mathrm{p}K_d = 6.01$ and fifty at $5.01$
+at $-5.35$ bits. Adding one at $6.0$ raises the score to $-5.19$, violating D3.
+
+With $\beta = 5.0$, a profile with one kinase at $\mathrm{p}K_d = 7.0$ and
+fifty at $5.1$ scores $-4.89$ bits under the baseline-subtracted entropy.
+Adding one at $6.0$ raises its score to $-4.83$ but lowers the gated entropy's
+score from $-5.502$ to $-5.522$. The added kinase has $2.5$ times the weight
+of one at $5.1$ under exponential weights ($2.72$ against $1.11$), versus
+$10$ times under the hard cutoff ($1.0$ against $0.1$).
+
+Strengthening an existing target falls outside D3: in the profile with one
+kinase at $7.0$ and fifty at $5.1$, raising one of the fifty to $6.0$ raises
+the gated entropy's score from $-5.502$ to $-5.491$.
+(\texttt{d4\_\allowbreak{}entropy\_\allowbreak{}vs\_\allowbreak{}candidate.py}, sections 3, 7 and 8)
+
+\paragraph{Worked values for D4.} On the reference profiles $\mathbf{v}_m$
+defined in main-text Methods, $m$ targets bind at the same value $a$, above
+every threshold and baseline, and the other $N-m$ entries are at the floor.
+With zero weight at the floor, the scores are:
+\begin{itemize}
+  \item active count: $-m$
+  \item S-score with $\tau < a$: $-m/N$
+  \item the entropies and the gated entropy, whose $m$ weights are equal:
+        $-\log_2 m$
+  \item $P_{\max}$: $1/m$
+  \item Gini: $(N - m)/N$
+  \item ratio $R_b(k)$: $a - \max(x_0, b)$ for $m \leq k$ and $0$ otherwise.
+\end{itemize}
+None rises as $m$ grows, and each scores one target as more selective than
+all. For the baseline-subtracted entropy and Gini, zero floor weight requires
+$\beta \geq x_0$.
+
+Reversing the active count's sign gives $+m$ on $\mathbf{v}_m$, violating
+D4. Eligibility, boundary locality and invariance under weak additions
+remain unchanged, so D1 to D3 still hold.
+
+\paragraph{Checks of D4 and Proposition 3.} Checks at $a = 6.5$, $7$, $8$ and
+$9$ on a 30-kinase panel confirm these D4 verdicts and that $P_{\max}$ and the
+published entropy satisfy D4 with zero floor weights. Removing the gated
+entropy's non-binder gate makes it fail D4. A random check of Proposition 3 over
 20{,}000 weight vectors found no violation. Adding one kinase at
 $\mathrm{p}K_d = 12$ to a profile with one target at $9$ and fifty at $5.1$
 raises the gated entropy's score from $-3.839$ to $-0.790$, the entropy's from
@@ -648,7 +719,7 @@ variant in Table~S6.
 \paragraph{What the criteria determine.} Proposition 2 characterizes the scores in one class:
 each target above the gate is weighted by the same function of its distance
 above the gate, and the score is an aggregate of the weight shares with
-Shannon's grouping property. Within this class, D2 and D4 leave the gated
+the group-decomposition rule of Proposition 2. Within this class, D2 and D4 leave the gated
 entropies, with any $T > 0$, and the equal-weight limit, and D3 leaves those
 with $T \geq \tau^* - x_0$ (Proposition 1). The class assumption is needed. If
 each weight is a function of the distance above a fixed reference and only the
@@ -956,7 +1027,7 @@ Methods; Table~1; S1 & Curated panels, curation tables, Klaeger values below the
 Methods; S1; Discussion & Active fractions, entries at or below the activity threshold, Anastassiadis weak-inhibition cutoff, Metz coverage before restriction, Klaeger compounds with few active kinases, Davis stricter threshold & \texttt{dataset\_\allowbreak{}descriptive\_\allowbreak{}stats.py} \\
 Methods; S1 & Metz coverage of the retained compounds & \texttt{metz\_\allowbreak{}coverage.py}, \texttt{claim\_\allowbreak{}checks.py} (10) \\
 Methods; S2 & Mean instead of median ranks & \texttt{claim\_\allowbreak{}checks.py} (3) \\
-Table~3; Results, Agreement & Correlations between definitions; Klaeger active compounds; bootstrap & \texttt{selectivity\_\allowbreak{}analysis.py}, \texttt{klaeger\_\allowbreak{}analysis.py}, \texttt{claim\_\allowbreak{}checks.py} (2) \\
+Table~3; Results, Agreement; Methods; S3 & Correlations between definitions; Klaeger active compounds; bootstrap; equal-definition aggregate weighting & \texttt{selectivity\_\allowbreak{}analysis.py}, \texttt{klaeger\_\allowbreak{}analysis.py}, \texttt{claim\_\allowbreak{}checks.py} (2, 24) \\
 Table~3; Figure~1; Table~S2 & Published entropy, native percent-inhibition Gini and association-constant Gini; both floor treatments; every measured Klaeger affinity retained & \texttt{original\_\allowbreak{}operationalization\_\allowbreak{}robustness.py}, \texttt{metric\_\allowbreak{}fidelity\_\allowbreak{}robustness.py} \\
 Results, Agreement; S3 & Compounds with no active kinase: ranks, aggregated and per-definition instability, undefined configurations & \texttt{claim\_\allowbreak{}checks.py} (13, 20), \texttt{failure\_\allowbreak{}mode\_\allowbreak{}illustration.py}, \texttt{undefined\_\allowbreak{}score\_\allowbreak{}convention.py} \\
 Results, Agreement; S3 & Targets of the compounds with no detected binding & \texttt{claim\_\allowbreak{}checks.py} (1) \\

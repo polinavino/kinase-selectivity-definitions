@@ -48,6 +48,33 @@ def table_layout(table, number):
 def readable_table(table, number):
     if number in (1, 4):
         table = table_layout(table, number)
+    # Preserve the journal's head, neck and foot rules in Word as well as LaTeX.
+    borders = ('<w:tblBorders><w:top w:val="single" w:sz="8" w:color="000000"/>'
+               '<w:left w:val="nil"/><w:bottom w:val="single" w:sz="8" w:color="000000"/>'
+               '<w:right w:val="nil"/><w:insideH w:val="nil"/><w:insideV w:val="nil"/>'
+               '</w:tblBorders>')
+    table = re.sub(r'<w:tblBorders>.*?</w:tblBorders>', '', table, flags=re.S)
+    table = table.replace('<w:tblPr>', '<w:tblPr>'+borders, 1)
+    table = re.sub(r'<w:tcPr\s*/>', '<w:tcPr></w:tcPr>', table)
+    header_rows = {1: 1, 2: 1, 3: 2, 4: 3}[number]
+    rows = re.findall(r'<w:tr(?:\s[^>]*)?>.*?</w:tr>', table, re.S)
+    for index, row in enumerate(rows):
+        updated = row
+        if index < header_rows and '<w:tblHeader' not in updated:
+            if '<w:trPr>' in updated:
+                updated = updated.replace('<w:trPr>', '<w:trPr><w:tblHeader/>', 1)
+            else:
+                updated = re.sub(r'(<w:tr(?:\s[^>]*)?>)', r'\1<w:trPr><w:tblHeader/></w:trPr>', updated, count=1)
+        # Explicit cell borders override the default style's rule below every
+        # repeated header row. Only the last header row gets a neck rule.
+        updated = re.sub(r'<w:tcBorders>.*?</w:tcBorders>', '', updated, flags=re.S)
+        top = '<w:top w:val="single" w:sz="8" w:color="000000"/>' if index == 0 else '<w:top w:val="nil"/>'
+        bottom = ('<w:bottom w:val="single" w:sz="8" w:color="000000"/>' if index == len(rows)-1
+                  else '<w:bottom w:val="single" w:sz="6" w:color="000000"/>' if index == header_rows-1
+                  else '<w:bottom w:val="nil"/>')
+        updated = updated.replace('<w:tcPr>', '<w:tcPr><w:tcBorders>'+top+bottom+
+                                  '<w:left w:val="nil"/><w:right w:val="nil"/></w:tcBorders>')
+        table = table.replace(row, updated, 1)
     # Use a consistent readable 10 pt size in dense tables, including math.
     table = re.sub(r'<w:sz(?:Cs)? w:val="[^"]*"/>', '', table)
     table = table.replace('<w:rPr>', '<w:rPr><w:sz w:val="20"/><w:szCs w:val="20"/>')

@@ -100,7 +100,7 @@ for simple formulas such as a count of active kinases or the S-score with its
 cutoff at the floor, but not for the S-score with a higher cutoff, the Gini,
 or the entropy with a low baseline. We derive a **gated entropy**, a Shannon
 entropy with exponential affinity weights. Among formulas that weight each
-kinase by its distance above the cutoff and satisfy Shannon's grouping rule,
+kinase by its distance above the cutoff and obey the group-decomposition rule,
 criteria 2 and 4 leave exponential weights and their equal-weight limit.
 For the finite-scale entropies, criterion 3 holds exactly when
 their scale (the affinity difference over which a weight grows by a factor of
@@ -125,11 +125,14 @@ formulas disagree; it does not single out one formula.
 
 ## Current submission files
 
-The current clean manuscript is `paper/molecular_informatics_submission_revised_2026-11-16_3.docx`.
+The current clean manuscript is `paper/molecular_informatics_submission_revised_2026-11-22.docx`.
+The tracked comparison is `paper/molecular_informatics_changes_2026-09-23_to_2026-11-22.docx`.
+It uses the September 23 Git snapshot used for previous comparisons; this is
+not an independently retrieved journal upload. Accepted/rejected text, equations
+and figure pixels are checked against both sources in `paper/comparison_checks.json`.
 The source is `paper/main.tex` plus `paper/sections/`, and the current response
 is `paper/response_to_reviewers_round2.txt`. Historical submission and review documents
-are preserved under `paper/archive/`. Superseded Word builds have been removed;
-rebuilds create a new dated manuscript filename.
+are preserved under `paper/archive/`; rebuilds create a new dated manuscript filename.
 
 After changing manuscript text, run:
 
@@ -147,6 +150,11 @@ With LibreOffice and Poppler installed, render and check the upload files with:
 
     python3 paper/render_docx.py
     python3 paper/check_submission.py
+
+After rebuilding the clean DOCX, regenerate its comparison with
+`paper/build_comparison.py` (supply `--baseline`, `--revised`, `--output` and
+`--baseline-note`). The checker verifies both comparison projections and rejects
+a comparison tied to an older clean build.
 
 Rendered PDFs are visual QA copies. `paper/render_checks.json` ties each
 rendered PDF to the exact Word file checked; `paper/submission_manifest.json`
@@ -263,7 +271,7 @@ from these files and cited in the Discussion/Limitations sections.
 | failure_mode_illustration.py | SI Figure S2: D1 (zero-active instability) and instability when the boundary moves (entropy baseline vs. gated entropy gate, over B = [5.0, 6.0]) |
 | d4_entropy_vs_candidate.py | D3 (monotonicity) for the entropy, the published entropy and the gated entropy: the condition on T and its sharpness, the entropy fact behind Proposition 1, counterexamples, real-data frequency, the switch from softplus weights, the jump at the floor and the strengthening example; D4 (orientation) on reference profiles, Proposition 3 and D2 (locality) (Methods; Results, "Criteria and the Gated Entropy"; SI Section S4) |
 | feature_placeholder_sensitivity.py | Profile features recomputed without the 0 placeholder for undefined skewness/std/range (SI Section S3) |
-| claim_checks.py | Numbers for specific claims: target capture for compounds with no detected binding, Klaeger correlations without zero-active compounds and bootstrap, mean vs. median ranks, the Anastassiadis ceiling, broad profiles and stability patterns, Davis/Klaeger overlap, the Metz coverage dependence, the zero-active contrast per definition on every dataset, the Gini panel size with undefined compounds excluded on every dataset, active affinity range vs. instability with the number of active kinases held fixed, the weight near the threshold behind the skewness–Gini association, range vs. S-score instability on the 46 shared Davis/Klaeger compounds, where each definition ranks the most stable compounds on Davis and Klaeger, D3 under realistic panel expansion, where each definition ranks zero-active compounds, SI Table S4 with a Bonferroni correction, the gated entropy's sensitivity to the activity threshold, and its stability under measurement noise (SI Table S9 maps every result to its script and section) |
+| claim_checks.py | Numbers for specific claims: target capture for compounds with no detected binding, Klaeger correlations without zero-active compounds and bootstrap, mean vs. median ranks, the Anastassiadis ceiling, broad profiles and stability patterns, Davis/Klaeger overlap, the Metz coverage dependence, the zero-active contrast per definition on every dataset, the Gini panel size with undefined compounds excluded on every dataset, active affinity range vs. instability with the number of active kinases held fixed, the weight near the threshold behind the skewness–Gini association, range vs. S-score instability on the 46 shared Davis/Klaeger compounds, where each definition ranks the most stable compounds on Davis and Klaeger, D3 under realistic panel expansion, where each definition ranks zero-active compounds, SI Table S4 with a Bonferroni correction, the gated entropy's sensitivity to the activity threshold, its stability under measurement noise, and equal-definition weighting of aggregated instability (SI Table S9 maps every result to its script and section) |
 | instability_predictor_candidates.py | Five further candidate predictors of rank instability (CR1, HHI, top1 pKd, near-tie count, active-affinity CV) against the features of SI Table S4 (SI Section S3) |
 | family_construction.py | Variants of the candidate: quantile floor (which coincides with the featured measure on these data), Rényi order, equal and association-constant weights; orientation, D3 and agreement on Davis and Klaeger (SI Section S4, Table S6) |
 | family_panelsize.py | Panel-size p* of the candidate by Rényi order on Klaeger and Metz (SI Section S4, Table S6) |

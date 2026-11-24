@@ -6,9 +6,7 @@
 \setcounter{table}{3}
 \begin{table}[h]
   \centering
-  \caption{Evaluation of the score implementations against D1--D4.
-           Count: negated number of active targets. Entropy and Gini use
-           baseline-subtracted weights. $\checkmark$: criterion satisfied.
+  \caption{D1--D4 assessment. $\checkmark$: criterion satisfied.
            $\times$: criterion violated.}
   \label{tab:desiderata}
   \small
@@ -16,8 +14,8 @@
   \begin{tabular}{lcccccccc}
     \toprule
     & \multicolumn{2}{c}{S-score} & Count & \multicolumn{2}{c}{Entropy} & Gini & Ratio & Gated \\
-    \cmidrule(lr){2-3}\cmidrule(lr){5-6}
     & $\tau > x_0$ & $\tau = x_0$ & & $\beta = x_0$ & $\beta = \tau^*$ & $\beta \geq x_0$ & & entropy \\
+    D1 applied & no & yes & yes & no & yes & no & no & yes \\
     \midrule
     D1 (eligibility)   & $\times$ & $\checkmark$ & $\checkmark$ & $\times$ & $\checkmark$ & $\times$ & $\times$     & $\checkmark$ \\
     D2 (locality)      & $\checkmark$ & $\checkmark$ & $\checkmark$ & $\times$ & $\times$ & $\times$ & $\times$     & $\checkmark$ \\
