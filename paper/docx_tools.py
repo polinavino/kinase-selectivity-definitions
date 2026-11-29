@@ -93,10 +93,20 @@ def prepare_main(path):
     heading = ('<w:p><w:pPr><w:pStyle w:val="Heading1"/><w:pageBreakBefore/></w:pPr>'
                '<w:r><w:t>Figure legends</w:t></w:r></w:p>')
     document = document.replace(heading, "")
-    position = document.rfind("<w:sectPr")
-    if position < 0:
-        position = document.rfind("</w:body>")
-    document = document[:position] + heading + "".join(captions) + document[position:]
+    # The editor requested the legends in the main manuscript. Keep each
+    # complete, editable legend immediately beneath its corresponding figure.
+    figures = [p for p in re.findall(r'<w:p(?:\s[^>]*)?>.*?</w:p>', document, flags=re.S)
+               if '<w:drawing>' in p]
+    assert len(figures) == len(captions) == 3
+    for figure, caption in zip(figures, captions):
+        original = figure
+        if '<w:pPr>' not in figure:
+            figure = figure.replace('<w:p>', '<w:p><w:pPr></w:pPr>', 1)
+        figure = re.sub(r'<w:keepNext\b[^>]*/>|<w:keepLines\b[^>]*/>', '', figure)
+        figure = figure.replace('<w:pPr>', '<w:pPr><w:keepNext/><w:keepLines/>', 1)
+        caption = re.sub(r'<w:keepNext\b[^>]*/>|<w:keepLines\b[^>]*/>', '', caption)
+        caption = caption.replace('<w:pPr>', '<w:pPr><w:keepNext w:val="0"/><w:keepLines/>', 1)
+        document = document.replace(original, figure + caption, 1)
     document = re.sub(r'<w:pgMar\b[^>]*/>',
                       '<w:pgMar w:top="1440" w:right="1440" w:bottom="1440" '
                       'w:left="1440" w:header="720" w:footer="720" w:gutter="0"/>', document)
@@ -127,7 +137,7 @@ def prepare_main(path):
         if 'w:val="TableCaption"' in paragraph:
             updated = paragraph.replace('<w:pPr>', '<w:pPr><w:keepNext/><w:keepLines/>', 1)
             document = document.replace(paragraph, updated, 1)
-        elif 'w:val="ImageCaption"' in paragraph or 'w:val="Bibliography"' in paragraph:
+        elif ('w:val="ImageCaption"' in paragraph or 'w:val="Bibliography"' in paragraph) and '<w:keepLines' not in paragraph:
             updated = paragraph.replace('<w:pPr>', '<w:pPr><w:keepLines/>', 1)
             document = document.replace(paragraph, updated, 1)
     maximum = 5943600  # 6.5 inches in EMUs
@@ -187,4 +197,32 @@ def validate_main(path):
     assert len(checks["figure_legends"]) == 3 and not checks["unresolved_labels"]
     assert not checks['latex_rule_residue']
     assert not checks["missing_internal_targets"]
+    body = list(document.find('w:body', NS))
+    figure_positions = [i for i, node in enumerate(body)
+                        if node.find('.//w:drawing', NS) is not None]
+    assert len(figure_positions) == 3
+    for number, position in enumerate(figure_positions, 1):
+        assert position + 1 < len(body), f'Figure {number} has no following legend'
+        caption = body[position + 1]
+        label = ''.join(n.text or '' for n in caption.iter()
+                        if n.tag in {f'{{{W}}}t', f'{{{M}}}t'})
+        assert caption.tag == f'{{{W}}}p' and label.startswith(f'Figure {number}.'), \
+            f'Figure {number} legend must be directly beneath its figure in the manuscript body'
+        keep_next = body[position].find('w:pPr/w:keepNext', NS)
+        assert keep_next is not None and keep_next.get(f'{{{W}}}val') not in {'0', 'false', 'off'}, \
+            f'Figure {number} must stay with its legend'
+    assert 'Figure legends' not in paragraphs, 'Detached end-of-document legend section remains'
+    checks['figure_legends_beneath_figures'] = True
+    table_positions = [i for i, node in enumerate(body) if node.tag == f'{{{W}}}tbl']
+    titles = []
+    for number, position in enumerate(table_positions, 1):
+        assert position > 0, f'Table {number} has no preceding title'
+        caption = body[position - 1]
+        title = ''.join(n.text or '' for n in caption.iter()
+                        if n.tag in {f'{{{W}}}t', f'{{{M}}}t'})
+        assert caption.tag == f'{{{W}}}p' and title.startswith(f'Table {number}.'), \
+            f'Table {number} title must be directly above its table'
+        titles.append(title)
+    checks['table_titles'] = titles
+    checks['table_titles_above_tables'] = True
     return checks

@@ -32,11 +32,20 @@ def main():
     exports = HERE / checks['exports_directory']
     files = read_docx(manuscript)
     document = ET.fromstring(files["word/document.xml"])
-    validate_main(manuscript)
+    manuscript_checks = validate_main(manuscript)
+    assert manuscript_checks['figure_legends'] == checks['figure_legends'], 'Figure legend text changed after building'
+    assert manuscript_checks['table_titles'] == checks['table_titles'], 'Table title text changed after building'
     tables = document.findall('.//w:tbl', NS)
     for number, table in enumerate(tables, 1):
         standalone = ET.fromstring(read_docx(exports / f"Table{number}.docx")["word/document.xml"])
         assert tokens(table) == tokens(standalone.find('.//w:tbl', NS)), f"Stale Table {number}"
+        standalone_titles = [p for p in standalone.findall('.//w:p', NS)
+                             if p.find('w:pPr/w:pStyle', NS) is not None
+                             and p.find('w:pPr/w:pStyle', NS).get(f'{{{W}}}val') == 'TableCaption']
+        assert len(standalone_titles) == 1, f'Missing or duplicate Table {number} title'
+        title_text = ''.join(n.text or '' for n in standalone_titles[0].iter()
+                             if n.tag in {f'{{{W}}}t', f'{{{M}}}t'})
+        assert title_text == manuscript_checks['table_titles'][number - 1], f'Stale Table {number} title'
     relationships = ET.fromstring(files['word/_rels/document.xml.rels'])
     rel = {r.get('Id'): r.get('Target') for r in relationships}
     drawing_ns = {**NS, 'pic': 'http://schemas.openxmlformats.org/drawingml/2006/picture',

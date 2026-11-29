@@ -1,87 +1,77 @@
-Molecular Informatics — revised submission (ms 7756455)
+Molecular Informatics — corrected submission (ms 7756455)
 Which file to upload in each slot
 ========================================================
 
-MAIN DOCUMENT (Word, with tracked changes)
-  molecular_informatics_changes_2026-09-23_to_2026-11-22.docx
+MAIN MANUSCRIPT (corrected clean Word document)
+  molecular_informatics_submission_revised_2026-11-28.docx
+  Use this corrected document for the main manuscript upload.
+  Figures 1–3 each have their complete, editable legend directly below the
+  image in the manuscript body. Tables 1–4 have their titles directly above
+  the tables. Keep the figures, legends and tables together in this file,
+  including when the portal requests separate artwork or table files.
+  This addresses the November 28 editorial request for the Figure 1–3 legends.
+
+MARKED-UP MANUSCRIPT (if the portal requests a tracked copy)
+  molecular_informatics_changes_2026-09-23_to_2026-11-28.docx
+  This has been rebuilt from the corrected clean manuscript.
   Paragraph-level tracked comparison against the September 23 repository
   snapshot (commit 96a38d7), the baseline used for previous comparisons.
   It is the latest committed version before the author-reported September 26
   submission, not an independently retrieved journal upload. Baseline copy:
   archive/submitted_revision_snapshot_2026-09-23.docx.
-  Accepted and rejected text, equations and figure pixels are verified against
-  the clean manuscript and baseline (comparison_checks.json). Insertions are
-  blue/underlined; deletions are red/struck through. Equation-revision display
-  varies by renderer; use the clean revised DOCX as the final manuscript.
-  - Keep the figure and table CAPTIONS in it. Figures and tables themselves are
-    uploaded separately (see below); at revision Molecular Informatics wants
-    them as separate files, so you may either leave them embedded for the
-    reviewer's convenience or replace each with a "[Figure N here]" /
-    "[Table N here]" callout. Leaving them embedded is the safer default.
-
-CLEAN MAIN DOCUMENT (Word, no tracked changes) — if the system asks for one
-  molecular_informatics_submission_revised_2026-11-22.docx
+  Accepted/rejected text, equations and figure pixels are verified against
+  both sources (comparison_checks.json). Revision display varies by renderer;
+  use the clean document as the main manuscript and follow any explicit
+  manuscript-specific portal instructions for the marked-up copy.
 
 AUTHOR RESPONSE LETTER
-  response_to_reviewers_round2.txt  (paste into the response box, or upload as-is)
+  response_to_reviewers_round2.txt
 
 COVER LETTER
   cover_letter.txt
 
-FIGURES  (one file per figure, separate slot each)  -> submission_figures/
-  Figure1.pdf / Figure1.tif = association-constant vs baseline-subtracted entropy
-                 and Gini (the Ka-Gini variant of Uitdehaag and Zaman), two
-                 treatments of floor-coded pairs
-  Figure2.pdf / Figure2.tif = binding profiles of two Davis compounds (near-tied top
-                 targets; broad profile with one dominant target)
-  Figure3.pdf / Figure3.tif = recovery from random subpanels: coverage, pair recovery and
-                 conditional agreement, all scores
+MAIN FIGURES (three figures; one format per figure)
+  Figure 1: submission_figures/Figure1.png = figures/metric_fidelity.png
+  Figure 2: submission_figures/Figure2.png = figures/binding_profiles.png
+  Figure 3: submission_figures/Figure3.png = figures/panel_recovery.png
+  Matching vector PDF and lossless TIFF versions are in submission_figures/.
+  Upload only one version of each figure in the portal's accepted format.
+  The four supplementary figures are already in supporting_information.pdf;
+  they are not additional main figures.
 
-TABLES  (one file per table, separate slot each)  -> submission_tables/
-  table1.tex   = the four datasets
-  table2.tex   = score implementations
-  table3.tex   = Spearman correlations between definitions, including the
-                 published entropy
-  table4.tex   = the four criteria for each score
-  Current editable Word copies are in submission_exports/Table1.docx through
-  Table4.docx, regenerated from the final manuscript source. PNG figures are available
-  for systems that require them.
+TABLES (editable Word files, if separate tables are requested)
+  submission_exports/Table1.docx = the four datasets
+  submission_exports/Table2.docx = score implementations
+  submission_exports/Table3.docx = correlations between definitions
+  submission_exports/Table4.docx = the four criteria for each score
+  Each file includes its numbered title, matching the main manuscript.
+  LaTeX and PDF copies are in submission_tables/.
 
 GRAPHICAL ABSTRACT / TOC
-  Image:  figures/toc_graphic.png   (5.0 x 5.6 cm at 600 dpi; rebuild with toc_graphic.py)
-  Text:   graphical_abstract_text.txt   (<= 80 words / 3 sentences)
+  Image: figures/toc_graphic.png (5.0 x 5.6 cm at 600 dpi)
+  Text: graphical_abstract_text.txt (67 words)
   Combined Word entry: submission_exports/graphical_abstract.docx
+  Use the graphical abstract / TOC slot rather than a main-figure slot.
 
 SUPPORTING INFORMATION
-  supporting_information.pdf (compiles with: latexmk -pdf supporting_information.tex)
-  Sections S1-S8 with Tables S1-S9 and Figures S1-S4: dataset construction
-  and target selection; score implementations and agreement; ranking
-  sensitivity and profile associations; the criteria D2 to D4 and the
-  gated entropy (proofs, characterization, variants); recovery from subpanels, including the
-  analysis without the D1 gate; cross-dataset and supplementary comparisons;
-  the clinical analysis; and the script behind every result. Referenced from
-  the main text as "Supporting Information, Section S<n>", "Table S<n>" or
-  "Figure S<n>".
+  supporting_information.pdf
+  Sections S1–S8 with Tables S1–S9 and Figures S1–S4, including their captions.
+  Upload this as Supporting Information.
 
-Notes
------
-- Main figures are provided as vector PDFs, source-rendered 600-dpi PNGs and
-  lossless TIFFs encoded at a 17.5 cm final width; no old bitmap was enlarged.
-- Rebuild all text/table/Word/PDF artifacts with:
-    python3 build_submission.py
-- Old submissions and comparison files are in archive/ and must not be used
-  as current upload files. The previous audit-only draft package is also
-  superseded. Source hashes and document checks are in submission_checks.json.
-- Five alphabetized keywords are supplied; Chemoinformatics and Drug discovery
-  were verified against the Wiley catalogue. The author postal address is
-  deferred as requested. Final upload roles and any marked-up version must
-  follow the manuscript-specific editorial instructions.
+FRESHNESS AND LAYOUT CHECKS
+  The November 28 files supersede earlier manuscript and comparison builds.
+  Corresponding *_rendered.pdf files are layout proofs, tied to the exact
+  DOCX hashes in render_checks.json. Scientific results and artwork are unchanged.
+  submission_checks.json records source hashes and checks that each figure
+  has its full legend directly beneath it and each table has its title above it.
+  check_submission.py also checks standalone table titles, figure copies,
+  comparison projections, references and render freshness.
+  The author postal address remains deferred as previously requested.
 
-RENDER AND FRESHNESS CHECKS
-  molecular_informatics_submission_revised_2026-11-22_rendered.pdf is the clean
-  Word layout proof; the comparison has a matching *_rendered.pdf preview.
-  Hashes in render_checks.json tie each proof to its exact DOCX.
-  The manuscript and SI PDFs, abstract, legends, tables and Word exports are current.
-  Run python3 check_submission.py after rebuilding and rendering. This also checks
-  comparison freshness and verifies its accepted/rejected content.
+REBUILD
+  python3 build_submission.py
+  Rebuild the comparison using build_comparison.py with the baseline above
+  and the new clean document; then run:
+    python3 render_docx.py
+    python3 check_submission.py
   Audit evidence, generated checks and render proofs are local files ignored by Git.

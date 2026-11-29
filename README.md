@@ -125,8 +125,8 @@ formulas disagree; it does not single out one formula.
 
 ## Current submission files
 
-The current clean manuscript is `paper/molecular_informatics_submission_revised_2026-11-22.docx`.
-The tracked comparison is `paper/molecular_informatics_changes_2026-09-23_to_2026-11-22.docx`.
+The current clean manuscript is `paper/molecular_informatics_submission_revised_2026-11-28.docx`.
+The tracked comparison is `paper/molecular_informatics_changes_2026-09-23_to_2026-11-28.docx`.
 It uses the September 23 Git snapshot used for previous comparisons; this is
 not an independently retrieved journal upload. Accepted/rejected text, equations
 and figure pixels are checked against both sources in `paper/comparison_checks.json`.
@@ -142,9 +142,11 @@ This updates both PDFs, creates a new dated main Word document, and regenerates
 the standalone Word tables and graphical abstract under the ignored
 `paper/submission_exports/` directory. It also updates LaTeX tables, the plain
 abstract and figure legends. `paper/submission_checks.json` records document checks and source
-hashes. The Word file uses editable equations and tables. Its figure legends
-are collected after the references, and the figures remain embedded near
-their first discussion. The author postal address remains deferred.
+hashes. The Word file uses editable equations and tables. Each figure's full
+legend is directly beneath its image in the main manuscript, as requested by
+the editor on November 28; table titles remain directly above their tables.
+Validation rejects detached or missing legends and mismatched standalone table
+titles. The author postal address remains deferred.
 
 With LibreOffice and Poppler installed, render and check the upload files with:
 
