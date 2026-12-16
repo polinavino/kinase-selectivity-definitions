@@ -1,52 +1,22 @@
 Dear Professor Baumann,
 
-I am pleased to submit the second revision of manuscript 7756455, as a
-Research Article (Full Paper). Its title is changed from "Definitional
-Instability in Kinase Inhibitor Selectivity: An Empirical Characterization and
-Motivated Properties for a Well-Formed Measure" to "Analysis Choices and
-Ranking Stability in Kinase Inhibitor Selectivity Scores", to describe the
-revised content.
+I am pleased to submit the minor revision of manuscript 7756455, "Analysis
+Choices and Ranking Stability in Kinase Inhibitor Selectivity Scores", as a
+Research Article (Full Paper).
 
 This study fits Molecular Informatics because it evaluates how computational
 summaries of kinase profiling data support compound comparisons in drug
 discovery, and provides empirical and formal guidance for interpreting those
 summaries.
 
-I am grateful to the reviewer for a second constructive assessment. In
-response, the manuscript has been revised as follows:
-
-  - the manuscript is consolidated around one question, which analysis
-    choices change selectivity rankings, with a clear distinction between
-    the empirical comparison of implementation, eligibility and coverage,
-    and the conditional mathematical characterization. The full evidence
-    for each check is in a
-    Supporting Information file that follows the same order;
-
-  - the analyses now use one reference target per human protein kinase,
-    removing mutant and domain constructs of the same gene from Davis,
-    duplicate complexes from Anastassiadis, and targets that Klaeger et al.
-    do not annotate as protein kinases from Klaeger;
-
-  - the published entropy is compared with our log-affinity form under two
-    treatments of floor-coded pairs, in both the agreement and
-    the small-panel analyses;
-
-  - the criteria and the gated entropy are defined in Methods and
-    evaluated together in Results, against simple comparators and the
-    partition index, and the claims are narrowed accordingly: the boundary
-    parameters studied can reorder compounds, and the gated
-    entropy, now with exponential weights, is derived from the criteria
-    within a stated class of scores, with a proved range for its scale, and
-    is not an empirical improvement on simpler scores;
-
-  - every robustness check the reviewer requested has been added; and
-
-  - recovery from small panels is evaluated for all scores, with the share of
-    compounds that can still be scored.
-
-Re-running every analysis during this revision also found coding errors that
-change some reported numbers. These are listed at the end of the response
-letter, which gives a point-by-point account of all changes.
+I thank the reviewer for recommending acceptance after minor revision.
+Methods now identifies the later Davis dataset used here and explains the
+Klaeger compound-selection rule. The Conclusion explicitly states that the
+gated entropy performs no better empirically than entropy at beta = x0 in
+the comparisons studied, and that its contribution rests on the formal
+guarantees of Propositions 1 and 2. The analyzed data and numerical results
+are unchanged, and the main text is shorter. A point-by-point response is
+included.
 
 The manuscript has not been submitted or published elsewhere. A preprint is
 available on ChemRxiv (https://doi.org/10.26434/chemrxiv.15001618/v1). All data

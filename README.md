@@ -61,7 +61,7 @@ the S-score and Gini.
 
 We checked this on **four datasets spanning three assay technologies**
 (competition binding, chemoproteomics, and functional-activity assays). All
-analyses count one reference target per human protein kinase: the released
+analyses count one reference target per human protein kinase: the source
 panels include mutant and domain constructs of the same gene (Davis) and
 proteins that are not kinases (Klaeger). On small random panels some drugs can
 no longer be scored, and formulas that follow the share of panel
@@ -125,13 +125,14 @@ formulas disagree; it does not single out one formula.
 
 ## Current submission files
 
-The current clean manuscript is `paper/molecular_informatics_submission_revised_2026-11-28.docx`.
-The tracked comparison is `paper/molecular_informatics_changes_2026-09-23_to_2026-11-28.docx`.
-It uses the September 23 Git snapshot used for previous comparisons; this is
-not an independently retrieved journal upload. Accepted/rejected text, equations
+The current clean manuscript is `paper/molecular_informatics_submission_revised_2026-12-16.docx`.
+The tracked comparison is `paper/molecular_informatics_changes_2026-11-28_to_2026-12-16.docx`.
+It uses the November 28 clean manuscript prepared for the previous submission;
+this is not an independently retrieved journal upload. Accepted/rejected text, equations
 and figure pixels are checked against both sources in `paper/comparison_checks.json`.
 The source is `paper/main.tex` plus `paper/sections/`, and the current response
-is `paper/response_to_reviewers_round2.txt`. Historical submission and review documents
+is `paper/response_to_reviewers_round3.txt`. The previous response remains in
+`paper/response_to_reviewers_round2.txt`. Historical submission and review documents
 are preserved under `paper/archive/`; rebuilds create a new dated manuscript filename.
 
 After changing manuscript text, run:
@@ -191,9 +192,9 @@ On Apple Silicon, set this before running any script:
 
 | Dataset | Readout | Size (cpd × kinase) | Source |
 |---------|---------|---------------------|--------|
-| Davis | pK_d (competition binding) | 68 × 433 released, 68 × 363 curated | github.com/dingyan20/Davis-Dataset-for-DTA-Prediction |
-| Klaeger | pK_d (chemoproteomics) | 222 × 343 released, 222 × 217 curated | Science 2017, suppl. (doi.org/10.1126/science.aan4368) |
-| Anastassiadis | % inhibition @0.5 µM (functional) | 178 × 300 released, 178 × 291 curated | Nat. Biotechnol. 2011, suppl. (doi.org/10.1038/nbt.2017) |
+| Davis | pK_d (competition binding) | 68 × 433 source, 68 × 363 curated | github.com/dingyan20/Davis-Dataset-for-DTA-Prediction |
+| Klaeger | pK_d (chemoproteomics) | 222 × 343 source, 222 × 217 curated | Science 2017, suppl. (doi.org/10.1126/science.aan4368) |
+| Anastassiadis | % inhibition @0.5 µM (functional) | 178 × 300 source, 178 × 291 curated | Nat. Biotechnol. 2011, suppl. (doi.org/10.1038/nbt.2017) |
 | Metz | pK_i | 704 × 172 | Nat. Chem. Biol. 2011, suppl. (doi.org/10.1038/nchembio.530) |
 
 The Gao (Biochem. J. 2013) and Patricelli (Chem. Biol. 2011) datasets named by a
@@ -211,11 +212,11 @@ Raw supplementary files (downloaded programmatically):
 
 | File | Description |
 |------|-------------|
-| davis_affinity_released.csv, davis_drugs.csv, davis_proteins.csv | Davis pK_d data as released (433 constructs) |
+| davis_affinity_released.csv, davis_drugs.csv, davis_proteins.csv | dingyan20's later DeepDTA-derived Davis data (68 compounds, 433 constructs; original study: 72 compounds, 442 assays) |
 | davis_affinity.csv | Davis curated panel (one reference construct per human protein kinase; curate_panels.py) |
-| target_curation_davis.csv / target_curation_klaeger.csv / target_curation_anastassiadis.csv | Every released target, whether the curated panel keeps it, and why (curate_panels.py) |
+| target_curation_davis.csv / target_curation_klaeger.csv / target_curation_anastassiadis.csv | Every source target, whether the curated panel keeps it, and why (curate_panels.py) |
 | aan4368_Table_S2.xlsx | Klaeger raw supplementary data |
-| klaeger_matrix_released.csv / klaeger_matrix.csv | Klaeger drug × target pK_d matrix as released (343 targets) / curated (217 targets the source annotates as protein kinases) |
+| klaeger_matrix_released.csv / klaeger_matrix.csv | Klaeger high-confidence matrix (222 compounds, 343 targets) / curated (217 targets the source annotates as protein kinases) |
 | anastassiadis.xls / anastassiadis_matrix_released.csv / anastassiadis_matrix.csv | Anastassiadis raw / processed (300 targets) / curated (291) % inhibition matrix |
 | metz.xls / metz_matrix.csv | Metz raw / processed pK_i matrix (≥50-kinase coverage subset) |
 | cross_dataset_summary.csv | Cross-dataset correlation and instability summary |
@@ -256,9 +257,9 @@ from these files and cited in the Discussion/Limitations sections.
 | bosc_catds_comparison.py | Reproduces Bosc et al. window/ranking score and CATDS-proxy correlations against the ratio family (SI Section S6, Table S8) |
 | clinical_outcomes_correlation.py | Reproduces FAERS vs. selectivity-rank correlations, using the frozen FAERS counts and the current Klaeger median ranks (Discussion, Limitations) |
 | klaeger_filter_sensitivity.py | Klaeger high-confidence filter: entries removed, and sensitivity of Table 3 and of the gated and ungated p* to relaxing it (SI Section S1) |
-| curate_panels.py | Builds the curated panels (one reference target per human protein kinase) from the released Davis, Klaeger and Anastassiadis files, and the target_curation_*.csv tables (Methods) |
-| klaeger_protein_kinases.py | Klaeger panel composition (122 of 343 targets removed besides four protein groups) and the main Klaeger results on the released and curated panels (SI Table S1) |
-| davis_gene_level.py | The main Davis results on the released constructs, the curated panel and the best affinity per gene (SI Table S1) |
+| curate_panels.py | Builds the curated panels (one reference target per human protein kinase) from the source Davis, Klaeger and Anastassiadis files, and the target_curation_*.csv tables (Methods) |
+| klaeger_protein_kinases.py | Klaeger panel composition (122 of 343 targets removed besides four protein groups) and the main Klaeger results on the source and curated panels (SI Table S1) |
+| davis_gene_level.py | The main Davis results on the source constructs, the curated panel and the best affinity per gene (SI Table S1) |
 | panel_recovery.py | Recovery from random subpanels for all measures, including the S-score at the floor and the published entropy, with coverage, pair recovery, p* at other bars, the probability that a compound stays scored, an influence diagnostic, and the gated entropy at twice and four times its scale (Results, Figure 3, "Recovery from Small Panels") |
 | metz_coverage.py | Per-compound kinase-coverage distribution among the 704 retained Metz compounds (Methods) |
 | dataset_descriptive_stats.py | Active-fraction, zero-active-threshold, and missing-entry percentages cited in Methods for all four datasets, plus the Davis check with the S-score sweep shifted to [6.5, 9.0] (SI Section S1) |
@@ -292,6 +293,10 @@ floor, D4 for the entropy and Gini at baselines below the floor (sections 9 to
 ### Replication steps
 
 **Preprocess Klaeger** (produces `klaeger_matrix_released.csv`, expected shape `(222, 343)`; then run `curate_panels.py` to write the curated panels every analysis reads):
+
+Retain every compound with at least one high-confidence fit in the Kinobeads
+sheet: 222 of the 229 with a fitted target. This precedes target curation;
+the other seven compounds have only low-confidence fits.
 
     python3 -c "
     import pandas as pd, numpy as np

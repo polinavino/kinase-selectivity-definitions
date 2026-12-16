@@ -34,7 +34,7 @@ characterization, with the proofs of Propositions 1--3 (S4),
 recovery from subpanels (S5), cross-dataset and supplementary comparisons
 (S6), the clinical analysis (S7), and the script for every result (S8).
 All analyses use the curated panels of the main text, one reference target per
-human protein kinase, except where Section~S1 compares them with the released
+human protein kinase, except where Section~S1 compares them with the source
 panels. The scripts in the code repository
 (\url{https://github.com/polinavino/kinase-selectivity-definitions})
 reproduce every number, and the script for each table and paragraph is
@@ -42,7 +42,11 @@ named next to it.
 
 \section*{S1: Dataset construction and target selection}
 
-\paragraph{Released and curated panels.} For Davis, target selection first
+\paragraph{Source and curated panels.} The Davis source is dingyan20's
+DeepDTA-derived dataset\cite{DavisDTAData}. It inherits the 68-compound subset
+from DeepDTA\cite{DeepDTA} and removes nine of the original 442 kinase
+records: six nonphosphorylated ABL1 constructs, two CDK4--cyclin complexes and
+FLT3-ITD, leaving 433. This precedes our curation. Our target selection first
 excludes non-human kinases, lipid kinases and mutant constructs. Within each
 remaining gene, we prefer a wild-type construct without a parenthetical
 construct label; otherwise we prefer a catalytic JH1 or N-terminal kinase
@@ -52,16 +56,16 @@ several candidates, we choose the lowest original Protein\_Index. Genes
 with no retained non-mutant construct are excluded. These rules are applied
 without reference to compound affinities (\texttt{curate\_panels.py}).
 
-Table~S1 compares the main Davis and Klaeger results on the released and
-curated panels. The released Davis panel
+Table~S1 compares the main Davis and Klaeger results on the source and
+curated panels. The source Davis panel
 lists 433 constructs, 12 of them for EGFR. For 26 of the 68 compounds the two
 best-bound constructs are forms of one gene. The most ratio-unstable compound
-on the released panel, GDC-0879, has a top$_1$--top$_2$ gap of $0.023$, between
+on the source panel, GDC-0879, has a top$_1$--top$_2$ gap of $0.023$, between
 BRAF(V600E) and BRAF, and a gap of $1.54$ to the next gene (RAF1). On Davis,
 the best affinity per gene is also given as an alternative to the reference
 construct.
 
-Klaeger et al.\cite{Klaeger2017} annotate 225 of the 343 released Klaeger targets as protein or
+Klaeger et al.\cite{Klaeger2017} annotate 225 of the 343 source Klaeger targets as protein or
 lipid kinases. The curated panel keeps 217 of them and leaves out three
 lipid-kinase columns (PIP4K2A, PIP4K2C and PIP4K2A;\allowbreak PIP4K2B), four
 protein groups (CSNK2A1;\allowbreak CSNK2A3, PDPK1;\allowbreak PDPK2P,
@@ -86,7 +90,7 @@ ratio than with the S-score on the curated panel.
 
 \begin{table}[h]
 \centering
-\caption{Main Davis and Klaeger results on the released and curated panels.
+\caption{Main Davis and Klaeger results on the source and curated panels.
 ``Best per gene'' uses each compound's highest affinity for each gene.
 Correlations are Spearman $r$. The ``active'' rows re-rank the compounds with an
 active kinase among themselves, as do the ``Feature'' rows, which
@@ -95,7 +99,7 @@ panel-size analysis without D1 (Section~S5).}
 \footnotesize
 \begin{tabular}{lccc}
 \toprule
-Davis & Released (433) & Curated (363) & Best per gene (363) \\
+Davis & Source (433) & Curated (363) & Best per gene (363) \\
 \midrule
 Same-gene top two constructs & 26 & 0 & 0 \\
 Table~3: S--E, S--G, E--G & 0.946, 0.952, 0.999 & 0.963, 0.963, 0.999 & 0.960, 0.960, 1.000 \\
@@ -112,7 +116,7 @@ $p^*$ without D1: gated E, E, S, G, R & 50, 50, 50, 110, 410 & 50, 50, 50, 110, 
 \vspace{1em}
 \begin{tabular}{lcc}
 \toprule
-Klaeger & Released (343) & Curated (217) \\
+Klaeger & Source (343) & Curated (217) \\
 \midrule
 Zero-active compounds & 16 & 22 \\
 Table~3, all: S--E, S--G, E--G & 0.910, 0.722, 0.840 & 0.896, 0.508, 0.658 \\
@@ -131,7 +135,10 @@ $p^*$ without D1: gated E, E, S, G, R & 80, 80, 110, 290, $>320$ & 80, 80, 80, 2
 \end{tabular}
 \end{table}
 
-\paragraph{Klaeger confidence filter.} The high-confidence filter removes 793 of
+\paragraph{Klaeger confidence filter.} The Kinobeads sheet of Supplementary
+Table S2 contains fits for 229 compounds. We retain all 222 with at least one
+high-confidence fit, before target curation; the other seven have only
+low-confidence fits. The high-confidence filter removes 793 of
 the 5{,}916 drug--target rows ($13.4\%$), one of which has no numeric
 $K_d^\mathrm{app}$. A removed pair is coded at the floor by convention. A
 low-confidence fit does not establish weak binding. Of the 792 low-confidence

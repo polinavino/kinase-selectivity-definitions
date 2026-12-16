@@ -1,25 +1,21 @@
 \section{Conclusion}
 \label{sec:conclusion}
 
-Kinase inhibitor selectivity rankings depend on choices usually left implicit:
-how affinities are weighted, which compounds are ranked, how floor-coded
-pairs are treated, which targets the panel includes, and where the
-activity boundary is placed. These choices change whether the common scores
-agree, how much a ranking moves when the activity boundary moves, and how much
-of a ranking a small panel retains. Selectivity analyses should state
-them, apply an activity-eligibility rule, fix the activity boundary in advance
-and report its effect, as well as report how many compounds remain scorable on small
-panels. Rank agreement can remain high even when compounds with few active
-targets become unscorable on a smaller panel.
+Selectivity rankings depend on affinity weighting, compound eligibility,
+floor-coded pairs, panel composition and the activity boundary. These choices
+alter score agreement, boundary sensitivity and recovery from small panels.
+Analyses should state these choices, apply an eligibility rule, fix the
+boundary in advance and report its effect. Recovery should be reported with
+compound coverage: rank agreement can remain high as compounds with few
+active targets become unscorable.
 
-The gated entropy meets all four design criteria while weighting targets by
-binding strength, including weak binding above the floor. Under the
-assumptions of Proposition 2, the criteria allow only exponential or equal
-weights. For exponential weights, criterion D3 sets the minimum scale at which adding
-a weakly bound target cannot make a compound appear more selective.
-On the datasets analyzed here (Davis, Klaeger, Anastassiadis and Metz), 
-it has no recovery advantage over
-simpler scores. Any scale at or above this minimum satisfies the criteria.
-Increasing the scale reduces weight differences between targets and changes both
-rankings and recovery from small panels, so the scale must be stated
-when the score is reported.
+The gated entropy meets all four criteria while weighting targets by affinity,
+including weak binding above the floor. Within Proposition 2's class, the
+criteria allow only exponential or equal weights; Proposition 1 sets the
+minimum exponential scale for weak-target monotonicity across the gate range.
+The case for the score rests on these formal guarantees. Empirically, it
+offers no advantage: at the default scale, its gate sweep reverses more pairs
+than the entropy's baseline sweep on all four datasets, and recovery is slower
+than entropy at $\beta = x_0$ on three. Larger admissible scales still meet the criteria but
+reduce weight differences and change rankings and recovery, so the scale must
+be reported.

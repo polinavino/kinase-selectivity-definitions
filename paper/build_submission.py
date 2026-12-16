@@ -69,7 +69,15 @@ def main():
     (HERE / "FIGURE_LEGENDS.txt").write_text("Figure legends\n\n" + "\n\n".join(legends) + "\n")
     with tempfile.TemporaryDirectory(prefix="kinase-docx-") as temporary:
         bibliography = Path(temporary) / "references.bib"
-        bibliography.write_text((HERE / "references.bib").read_text().replace("{et~al.}", "others"))
+        word_bibliography = (HERE / "references.bib").read_text().replace("{et~al.}", "others")
+        # Pandoc's CSL output needs online entries to retain web-source titles
+        # and URLs; keep the shared BibTeX source compatible with achemso.
+        word_bibliography = re.sub(
+            r'@misc(\{.*?\n\})',
+            lambda match: '@online' + match[1]
+            if re.search(r'\burl\s*=', match[1], re.I) else match[0],
+            word_bibliography, flags=re.S | re.I)
+        bibliography.write_text(word_bibliography)
         word_source = source
         for path in parts:
             relative = str(path.relative_to(HERE).with_suffix(''))
@@ -93,7 +101,7 @@ def main():
     checks.update(document=output.name, exports_directory='submission_exports')
     checks.update(abstract_characters=len(abstract), toc_words=len(toc_body.split()))
     source_files = [HERE / "main.tex", *parts, HERE / "references.bib",
-                    HERE / "supporting_information.tex", HERE / "response_to_reviewers_round2.txt",
+                    HERE / "supporting_information.tex", HERE / "response_to_reviewers_round3.txt",
                     HERE / "cover_letter.txt", HERE / "graphical_abstract_text.txt",
                     HERE / "abstract_plain.txt", HERE / "FIGURE_LEGENDS.txt",
                     HERE / "build_submission.py", HERE / "docx_tools.py",

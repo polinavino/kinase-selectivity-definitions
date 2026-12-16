@@ -1,10 +1,10 @@
-Molecular Informatics — corrected submission (ms 7756455)
+Molecular Informatics — minor revision (ms 7756455)
 Which file to upload in each slot
 ========================================================
 
-MAIN MANUSCRIPT (corrected clean Word document)
-  molecular_informatics_submission_revised_2026-11-28.docx
-  Use this corrected document for the main manuscript upload.
+MAIN MANUSCRIPT (clean Word document)
+  molecular_informatics_submission_revised_2026-12-16.docx
+  Use this revised document for the main manuscript upload.
   Figures 1–3 each have their complete, editable legend directly below the
   image in the manuscript body. Tables 1–4 have their titles directly above
   the tables. Keep the figures, legends and tables together in this file,
@@ -12,20 +12,18 @@ MAIN MANUSCRIPT (corrected clean Word document)
   This addresses the November 28 editorial request for the Figure 1–3 legends.
 
 MARKED-UP MANUSCRIPT (if the portal requests a tracked copy)
-  molecular_informatics_changes_2026-09-23_to_2026-11-28.docx
-  This has been rebuilt from the corrected clean manuscript.
-  Paragraph-level tracked comparison against the September 23 repository
-  snapshot (commit 96a38d7), the baseline used for previous comparisons.
-  It is the latest committed version before the author-reported September 26
-  submission, not an independently retrieved journal upload. Baseline copy:
-  archive/submitted_revision_snapshot_2026-09-23.docx.
+  molecular_informatics_changes_2026-11-28_to_2026-12-16.docx
+  Paragraph-level tracked comparison against the November 28 clean manuscript
+  prepared for the previous submission, not an independently retrieved
+  journal upload. Baseline copy:
+  molecular_informatics_submission_revised_2026-11-28.docx.
   Accepted/rejected text, equations and figure pixels are verified against
   both sources (comparison_checks.json). Revision display varies by renderer;
   use the clean document as the main manuscript and follow any explicit
   manuscript-specific portal instructions for the marked-up copy.
 
 AUTHOR RESPONSE LETTER
-  response_to_reviewers_round2.txt
+  response_to_reviewers_round3.txt
 
 COVER LETTER
   cover_letter.txt
@@ -59,7 +57,7 @@ SUPPORTING INFORMATION
   Upload this as Supporting Information.
 
 FRESHNESS AND LAYOUT CHECKS
-  The November 28 files supersede earlier manuscript and comparison builds.
+  The December 16 files supersede earlier manuscript and comparison builds.
   Corresponding *_rendered.pdf files are layout proofs, tied to the exact
   DOCX hashes in render_checks.json. Scientific results and artwork are unchanged.
   submission_checks.json records source hashes and checks that each figure

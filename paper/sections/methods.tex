@@ -4,10 +4,11 @@
 \subsection{Datasets, Target Selection and Missing Values}
 \label{sec:methods:data}
 
-Table~\ref{tab:datasets} summarizes the four kinase inhibitor datasets
-used in this study. The Davis
-dataset\cite{Davis2011} reports dissociation constants from a
-competition-binding assay. The Klaeger dataset\cite{Klaeger2017} reports
+Table~\ref{tab:datasets} summarizes the source datasets and our target
+curation. For Davis competition-binding data\cite{Davis2011}, we use
+dingyan20's later DeepDTA-derived GitHub dataset\cite{DavisDTAData}
+(68 compounds, 433 constructs), rather than the original 72 compounds and
+442 kinase assays. The Klaeger dataset\cite{Klaeger2017} reports
 apparent dissociation constants from Kinobeads chemoproteomics in cell lysate.
 Kinobeads carry kinase inhibitors that capture kinases from the lysate, and
 mass spectrometry measures the captured proteins. We converted the Davis and
@@ -32,7 +33,7 @@ the resulting rankings.
   \setlength{\tabcolsep}{3pt}
   \begin{tabular}{llcccc}
     \toprule
-    Dataset & Assay; readout & Compounds & Targets (released, curated) & $x_0$ & $\tau^*$ \\
+    Dataset & Assay; readout & Compounds & Targets (source, curated) & $x_0$ & $\tau^*$ \\
     \midrule
     Davis         & competition binding; $\mathrm{p}K_d$  & 68  & 433, 363 & 5.0    & 6 \\
     Klaeger       & Kinobeads in lysate; $\mathrm{p}K_d$  & 222 & 343, 217 & 5.0    & 6 \\
@@ -44,8 +45,8 @@ the resulting rankings.
 
 \paragraph{Target selection.} A kinase may appear several times in a profile
 as there may be multiple constructs of one gene. Constructs are recombinant forms
-of a protein, such as mutants or single domains. The released Davis panel
-lists 433 constructs. These include mutant, phosphorylation-state and
+of a protein, such as mutants or single domains. The Davis constructs
+include mutant, phosphorylation-state and
 single-domain forms of the same gene (12 for EGFR), 20 lipid kinases and three
 non-human kinases. For 26 of the 68 compounds, the two best-bound constructs
 are forms of one gene. We keep one reference construct per human
@@ -68,7 +69,7 @@ keep the first-listed form of each. The Metz columns already represent one
 human protein kinase each. We call the targets kept in each dataset its
 \emph{curated panel} (Table~\ref{tab:datasets}). The code repository lists each
 target and the reason it was kept or removed. Supporting Information
-(Section~S1) compares results on the released panels.
+(Section~S1) compares results on the source panels.
 
 \paragraph{Floor-coded and missing values.} On Davis, Klaeger and Metz, we call
 an entry \emph{floor-coded} when the dataset's coding or our preprocessing
@@ -77,12 +78,13 @@ limit. Floor coding describes the stored readout, while \emph{zero-weight}
 describes its treatment by a score. A zero-weight entry contributes nothing
 to the weight sum but its target remains in the panel, including the panel
 size $N$ used by the S-score and Gini. On Davis, the
-released matrix assigns $\mathrm{p}K_d = 5.0$ ($K_d = 10~\mu$M) to pairs with
+source matrix assigns $\mathrm{p}K_d = 5.0$ ($K_d = 10~\mu$M) to pairs with
 no detected binding, following DeepDTA\cite{DeepDTA}. Bosc et
 al.\cite{Bosc2017} used nearly the same value ($10.1~\mu$M).
 
-On Klaeger, we kept the 5{,}123 drug--target pairs that the original authors
-classified as high confidence. We assigned $\mathrm{p}K_d = 5.0$ to three
+On Klaeger, we retain all 222 compounds with at least one high-confidence fit
+in the Kinobeads sheet of Supplementary Table S2 (5{,}123 drug--target pairs),
+before target curation. We assigned $\mathrm{p}K_d = 5.0$ to three
 kinds of pairs: those with no detected
 binding, those whose fit was classified as low confidence, and the 194 measured
 affinities weaker than $10~\mu$M. A low-confidence fit does not establish weak

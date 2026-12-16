@@ -1,0 +1,24 @@
+Reviewer 1 — minor revision
+
+The author has addressed all of my previous comments thoroughly, and the
+restructured manuscript is better organized. The main text remains quite
+lengthy and the author may wish to move further detail to Supporting
+Information. The conclusions are now proportionate to the evidence,
+including the finding that the gated entropy has no recovery advantage over
+simpler scores. I recommend acceptance after minor revision (comments below
+do not require further review).
+
+Minor comments:
+
+- Table 1 and Methods describe the released Davis panel as 433 kinase
+constructs and 68 compounds, whereas Davis et al. report 442 and 72,
+respectively. The repository cited under Data and Software Availability is a
+later curation of the original data. Please state this source in Methods,
+along with how the 222 Klaeger compounds were selected from the source table.
+
+- Supporting Information Table S3 shows that sweeping the gated entropy's
+gate reverses more compound pairs than sweeping the entropy's baseline on
+all four datasets, and Section S5 shows slower recovery on three. The author
+may wish to state in Conclusions that the gated entropy performs no better
+empirically than the entropy at beta = x0, so that the case for the score
+rests clearly on Propositions 1 and 2.

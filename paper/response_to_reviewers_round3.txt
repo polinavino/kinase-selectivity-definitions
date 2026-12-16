@@ -1,0 +1,23 @@
+Response to Reviewer 1 — Manuscript 7756455
+
+"Analysis Choices and Ranking Stability in Kinase Inhibitor Selectivity Scores"
+
+Thank you for the positive assessment and the two clarifications. The
+responses below refer to the revised manuscript; the main text is shorter.
+
+1. Identify the Davis source and explain the selection of 222 Klaeger compounds.
+
+Methods now names and cites dingyan20's DeepDTA-derived GitHub dataset
+(68 compounds, 433 constructs), distinguishing it from the original Davis
+study (72 compounds, 442 assays). Table 1 labels these as source counts.
+Methods also states that we retain all Klaeger compounds with at least one
+high-confidence fit in the Kinobeads sheet of Supplementary Table S2, before
+target curation. Supporting Information S1 gives the provenance and filtering
+details. The analyzed data and results are unchanged.
+
+2. Clarify the empirical comparison with entropy at beta = x0 in Conclusions.
+
+The Conclusion now states that, at the default scale, the gate sweep reverses
+more pairs than the entropy's baseline sweep on all four datasets, and recovery
+is slower than entropy at beta = x0 on three. The score's contribution rests
+on the formal guarantees of Propositions 1 and 2.

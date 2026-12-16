@@ -128,8 +128,10 @@ def main():
                 kind = 'current' if name in current_documents else 'historical_build'
             elif name in {'faers_counts.csv','selectivity_outcomes_merged.csv','faers_pull.txt','clinical_safety_data.csv','label_texts.json','extended_labels.json'}:
                 kind = 'frozen_or_retired_data_provenance'
-            elif name == 'reviewer1_round2_review.txt':
+            elif name in {'reviewer1_round2_review.txt', 'reviewer1_round3_review.txt'}:
                 kind = 'review_input'
+            elif name == 'response_to_reviewers_round2.txt':
+                kind = 'historical_response'
             inventory.append(dict(path=str(relative), role=kind, bytes=path.stat().st_size, sha256=digest(path)))
     output = dict(document_checks=validate_main(manuscript),
                   comparison_checks=comparison_checks,
