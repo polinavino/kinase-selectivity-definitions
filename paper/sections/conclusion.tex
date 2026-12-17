@@ -2,20 +2,27 @@
 \label{sec:conclusion}
 
 Selectivity rankings depend on affinity weighting, compound eligibility,
-floor-coded pairs, panel composition and the activity boundary. These choices
-alter score agreement, boundary sensitivity and recovery from small panels.
-Analyses should state these choices, apply an eligibility rule, fix the
-boundary in advance and report its effect. Recovery should be reported with
-compound coverage: rank agreement can remain high as compounds with few
+the treatment of floor-coded pairs, panel composition, and the activity boundary. These choices
+alter score agreement, boundary sensitivity, and recovery from small panels.
+Therefore, analyses should state these choices explicitly. Moreover, an
+eligibility rule must be applied, with the boundary fixed
+in advance and its effects reported. Recovery should be reported with
+compound coverage, since rank agreement can remain high as compounds with few
 active targets become unscorable.
 
-The gated entropy meets all four criteria while weighting targets by affinity,
-including weak binding above the floor. Within Proposition 2's class, the
-criteria allow only exponential or equal weights; Proposition 1 sets the
-minimum exponential scale for weak-target monotonicity across the gate range.
-The case for the score rests on these formal guarantees. Empirically, it
-offers no advantage: at the default scale, its gate sweep reverses more pairs
+The gated entropy meets all four criteria while weighting stronger interactions
+more heavily and giving weak interactions above the floor positive weight.
+Within Proposition 2's class, the
+criteria allow only exponential or equal weights. Proposition 1 limits how
+sharply weights can increase with interaction strength, ensuring that adding
+a weakly bound target cannot increase apparent selectivity throughout the
+gate range.
+
+Empirically, the gated entropy score
+shows no advantage in these comparisons: at the default scale, its gate sweep reverses more pairs
 than the entropy's baseline sweep on all four datasets, and recovery is slower
-than entropy at $\beta = x_0$ on three. Larger admissible scales still meet the criteria but
+than entropy at $\beta = x_0$ on three.
+Larger admissible scales still meet the criteria but
 reduce weight differences and change rankings and recovery, so the scale must
-be reported.
+be reported. The score's contribution is the formal characterization and
+guarantees established by Propositions 1 and 2.

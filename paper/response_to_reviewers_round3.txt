@@ -3,7 +3,8 @@ Response to Reviewer 1 — Manuscript 7756455
 "Analysis Choices and Ranking Stability in Kinase Inhibitor Selectivity Scores"
 
 Thank you for the positive assessment and the two clarifications. The
-responses below refer to the revised manuscript; the main text is shorter.
+responses below refer to the revised manuscript (which remains approximately 
+the same length).
 
 1. Identify the Davis source and explain the selection of 222 Klaeger compounds.
 

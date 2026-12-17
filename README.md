@@ -125,8 +125,8 @@ formulas disagree; it does not single out one formula.
 
 ## Current submission files
 
-The current clean manuscript is `paper/molecular_informatics_submission_revised_2026-12-16.docx`.
-The tracked comparison is `paper/molecular_informatics_changes_2026-11-28_to_2026-12-16.docx`.
+The current clean manuscript is `paper/molecular_informatics_submission_revised_2026-12-16_2.docx`.
+The tracked comparison is `paper/molecular_informatics_changes_2026-11-28_to_2026-12-16_2.docx`.
 It uses the November 28 clean manuscript prepared for the previous submission;
 this is not an independently retrieved journal upload. Accepted/rejected text, equations
 and figure pixels are checked against both sources in `paper/comparison_checks.json`.

@@ -15,8 +15,7 @@ Klaeger compound-selection rule. The Conclusion explicitly states that the
 gated entropy performs no better empirically than entropy at beta = x0 in
 the comparisons studied, and that its contribution rests on the formal
 guarantees of Propositions 1 and 2. The analyzed data and numerical results
-are unchanged, and the main text is shorter. A point-by-point response is
-included.
+are unchanged. A point-by-point response is included.
 
 The manuscript has not been submitted or published elsewhere. A preprint is
 available on ChemRxiv (https://doi.org/10.26434/chemrxiv.15001618/v1). All data

@@ -3,7 +3,7 @@ Which file to upload in each slot
 ========================================================
 
 MAIN MANUSCRIPT (clean Word document)
-  molecular_informatics_submission_revised_2026-12-16.docx
+  molecular_informatics_submission_revised_2026-12-16_2.docx
   Use this revised document for the main manuscript upload.
   Figures 1–3 each have their complete, editable legend directly below the
   image in the manuscript body. Tables 1–4 have their titles directly above
@@ -12,7 +12,7 @@ MAIN MANUSCRIPT (clean Word document)
   This addresses the November 28 editorial request for the Figure 1–3 legends.
 
 MARKED-UP MANUSCRIPT (if the portal requests a tracked copy)
-  molecular_informatics_changes_2026-11-28_to_2026-12-16.docx
+  molecular_informatics_changes_2026-11-28_to_2026-12-16_2.docx
   Paragraph-level tracked comparison against the November 28 clean manuscript
   prepared for the previous submission, not an independently retrieved
   journal upload. Baseline copy:
